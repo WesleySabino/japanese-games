@@ -1,3 +1,4 @@
+import { t } from './translations.js';
 import { storageKey, words, seasons, perSeason, puzzles, restore, chooseLevel, tryMove, practice, position, springPath } from './garden.js';
 import { art, scene } from './scene.js';
 import { asset, standalone } from './assets.js';
@@ -16,7 +17,7 @@ if (!initial) state.calm = motion.matches;
 
 function notice(text) {
   clearTimeout(noticeTimer);
-  $('notice').textContent = text;
+  $('notice').textContent = t(text);
   $('notice').hidden = false;
   noticeTimer = setTimeout(() => $('notice').hidden = true,3200);
 }
@@ -29,7 +30,7 @@ function save() {
   }
 }
 function updateSound() {
-  const label = state.muted ? 'Turn on sound' : 'Mute sound';
+  const label = t(state.muted ? 'Turn on sound' : 'Mute sound');
   $('volume').title = label;
   $('volume').setAttribute('aria-label',label);
   $('volume').innerHTML = icon(state.muted ? 'mute' : 'sound');
@@ -61,9 +62,9 @@ function tile(id, at, area) {
 }
 function showGoal() {
   const {to, hint, solved} = state.round;
-  $('goal').textContent = solved ? words[to][0] : words[to][1];
+  $('goal').textContent = t(words[to][solved ? 0 : 1]);
   $('picture').src = art(to);
-  $('listenGoal').setAttribute('aria-label','Hear '+ words[to][0] +' in Japanese');
+  $('listenGoal').setAttribute('aria-label',t('Hear {0} in Japanese', t(words[to][0])));
   $('target').classList.toggle('blank',!hint && !solved);
   $('target').innerHTML = solved ? to : hint ? [...to].map((c,i) =>
     i === position(state.round) ? '<em>'+c+'</em>' : c).join('') : '？？';
@@ -89,17 +90,17 @@ function guide() {
     msg = !repeat ? 'New word in your wordbook!' : r.assisted ? 'You got it!' : 'You remembered!';
   } else if (choice !== undefined) {
     msg = r.hint > 1 && r.tray[choice] === letter ?
-      'Now tap '+kana(r.from[at]) : 'Tap a tile above to replace it';
+      t('Now tap {0}', kana(r.from[at])) : 'Tap a tile above to replace it';
   } else if (slot !== undefined) {
-    msg = 'Pick a new tile for ' + kana(r.from[slot]);
+    msg = t('Pick a new tile for {0}', kana(r.from[slot]));
   } else if (r.hint > 1) {
-    msg = icon('touch') + 'Tap ' + kana(letter) + ' then ' + kana(r.from[at]);
+    msg = icon('touch') + t('Tap {0} then {1}', kana(letter), kana(r.from[at]));
   } else if (r.path) {
     msg = r.suggest ? 'Make rain in two swaps' : 'One more swap to make rain';
   } else {
     msg = r.hint ? 'Change one tile to match the word' : 'Swap one tile to grant the wish';
   }
-  $('message').innerHTML = msg;
+  $('message').innerHTML = t(msg);
 }
 function render(animate = false) {
   const {index,round:r} = state;
@@ -107,27 +108,45 @@ function render(animate = false) {
   choice = slot = undefined;
   clearTimeout(feedbackTimer);
   $('garden').classList.toggle('solved', r.solved);
-  $('season').textContent = r.path ? 'Spring secret' : r.practice ? 'Practice' : seasons[Math.floor(index/perSeason)];
-  $('counter').hidden = !!r.practice;
-  $('counter').textContent = r.path ? state.paths.length + ' / 2' : (index%perSeason+1)+' / '+perSeason;
-  $('journey').title = story ? 'Return to the garden' : 'Choose a puzzle';
-  $('source').querySelector('span').textContent = words[active][0];
-  $('source').setAttribute('aria-label','Hear '+words[active][0]+' in Japanese');
   $('slots').replaceChildren(...[...active].map((c,i)=>tile(c,i,'slot')));
   $('tray').replaceChildren(...[...r.tray].map((c,i)=>tile(c,i,'choice')));
   $('rack').classList.toggle('wide',!!r.practice);
   $('rack').hidden = r.solved;
   $('nextPuzzle').hidden = !r.solved;
+  scene(state,animate);
+  renderLabels();
+  save();
+}
+function renderLabels() {
+  const { index, round:r } = state;
+  const active = r.solved ? r.to : r.from;
+  $('season').textContent = t(r.path ? 'Spring secret' : r.practice ? 'Practice' : seasons[Math.floor(index/perSeason)]);
+  $('counter').hidden = !!r.practice;
+  $('counter').textContent = r.path ? state.paths.length + ' / 2' : (index%perSeason+1)+' / '+perSeason;
+  $('journey').title = t(story ? 'Return to the garden' : 'Choose a puzzle');
+  $('source').querySelector('span').textContent = t(words[active][0]);
+  $('source').setAttribute('aria-label',t('Hear {0} in Japanese', t(words[active][0])));
   const final = index === puzzles.length-1;
   const transition = (index+1)%perSeason === 0;
-  $('nextPuzzle').querySelector('span').textContent = r.path ? (state.paths.length === 2 ? 'Both paths found!' : 'Find the other path') : r.practice ? 'Practice another' : final ?
-    'See your garden' : transition ? 'Welcome '+seasons[(index+1)/perSeason] : 'Continue';
+  $('nextPuzzle').querySelector('span').textContent = t(r.path ? (state.paths.length === 2 ? 'Both paths found!' : 'Find the other path') : r.practice ? 'Practice another' : final ?
+    'See your garden' : transition ? t('Welcome {0}', t(seasons[(index+1)/perSeason])) : 'Continue');
   showGoal();
   guide();
   updateSound();
-  scene(state,animate);
-  $('announce').textContent = words[active][0]+' '+active+'. '+(r.solved ? 'Correct!' : words[r.to][1]+(r.hint ? ' '+r.to : ''));
-  save();
+  $('announce').textContent = t(words[active][0])+' '+active+'. '+(r.solved ? t('Correct!') : t(words[r.to][1])+(r.hint ? ' '+r.to : ''));
+  $('actor').setAttribute('aria-label', t('Hear {0} in Japanese', t(words[active][0])));
+}
+
+// One start per attempted puzzle, including a two-step path. Resuming the story
+// reuses the same round. Never reconstruct events from a saved game.
+const attempted = new WeakSet();
+function trackMove(round) {
+  const practice_mode = round.path ? 'secret' : round.practice ? 'practice' : 'story';
+  if (!attempted.has(round)) {
+    attempted.add(round);
+    window.NihongoAnalytics?.track('practice_start', { practice_mode });
+  }
+  if (round.solved) window.NihongoAnalytics?.track('practice_complete', { practice_mode, completion_reason: 'completed' });
 }
 function move(at, letter) {
   const result = tryMove(state,at,letter);
@@ -136,6 +155,7 @@ function move(at, letter) {
     guide();
     return;
   }
+  trackMove(state.round);
   if (state.round.solved) {
     render(true);
     cue('win');
@@ -158,9 +178,9 @@ function move(at, letter) {
   if (state.book[result]) {
     scene(state,false,result);
     speak(result,$('source'));
-    $('message').innerHTML = kana(result)+' is '+words[result][0].toLowerCase()+'. Try again!';
+    $('message').innerHTML = t('{0} is {1}. Try again!', kana(result), t(words[result][0]).toLowerCase());
   } else {
-    $('message').textContent = 'Try another swap. Look at the word above.';
+    $('message').textContent = t('Try another swap. Look at the word above.');
   }
   $('slots').classList.add('shake');
   feedbackTimer = setTimeout(clearFeedback,2300);
@@ -230,7 +250,7 @@ $('hint').onclick = () => {
   guide();
   if (state.round.hint === 2) {
     const at = position(state.round);
-    $('message').innerHTML = 'Replace ' + kana(state.round.from[at]) + ' with ' + kana(state.round.to[at]);
+    $('message').innerHTML = t('Replace {0} with {1}',kana(state.round.from[at]),kana(state.round.to[at]));
     if (!state.calm && !motion.matches) {
       const source = $('tray').querySelector('.lit');
       const slot = $('slots').children[at];
@@ -319,7 +339,7 @@ $('board').addEventListener('click',e => {
   if (btn && (!dragged || !e.detail)) select(btn,!e.detail);
 });
 document.addEventListener('keydown',e => {
-  if (panel.open || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   if (!state.muted) audio.unlock();
   if (e.key === 'Escape') {
     cancelDrag();
@@ -350,7 +370,7 @@ function show(title, name, html) {
   clearFeedback();
   audio.stop();
   panel.className = name;
-  $('heading').textContent = title;
+  $('heading').textContent = t(title);
   $('content').innerHTML = html;
   if (!panel.open) panel.showModal();
   panel.querySelector('.pages').scrollTop = 0;
@@ -361,19 +381,18 @@ panel.addEventListener('click',e => { if (e.target === panel) panel.close(); });
 panel.addEventListener('close',()=>{ if (!panel.open && panel.querySelector('.playing')) audio.stop(); });
 
 function wordbook() {
-  assist();
   const found = Object.keys(state.book);
   const cells = Object.keys(words).map(id => {
     const item = state.book[id];
     if (!item) return '<div class="unseen">'+icon('leaf')+'</div>';
-    const status = item.review ? 'Review' : item.solo ? 'Recalled' : 'New';
+    const status = t(item.review ? 'Review' : item.solo ? 'Recalled' : 'New');
     return '<button class="word" data-word="'+id+'"><img src="'+art(id)+'" alt=""><strong lang="ja">'+id+'</strong>' +
-      '<span>'+words[id][0]+'</span><small>'+status+'</small>'+icon('sound')+'</button>';
+      '<span>'+t(words[id][0])+'</span><small>'+status+'</small>'+icon('sound')+'</button>';
   }).join('');
   show('Wordbook','collection',
-    '<p>'+found.length+' of '+Object.keys(words).length+' words discovered</p>'+
-    '<div class="grid">'+cells+'</div><p>Tap a word to hear it. Practice brings back words that needed help.</p>'+
-    '<button class="primary" id="practice">Practice words '+icon('next')+'</button>');
+    '<p>'+t('{0} of {1} words discovered', found.length, Object.keys(words).length)+'</p>'+
+    '<div class="grid">'+cells+'</div><p>'+t('Tap a word to hear it. Practice brings back words that needed help.')+'</p>'+
+    '<button class="primary" id="practice">'+t('Practice words')+' '+icon('next')+'</button>');
   for (const btn of panel.querySelectorAll('[data-word]')) {
     btn.onclick = () => speak(btn.dataset.word,btn,true);
   }
@@ -386,11 +405,11 @@ function journey() {
       return '<button class="level '+ (n < state.done ? 'complete' : '') +'" '+
         (n > state.done ? 'disabled' : '')+(n === state.index ? ' aria-current="step"' : '')+' data-level="'+n+'">'+(j+1)+'</button>';
     }).join('');
-    return '<section><h3>'+season+'</h3><div class="levels">'+levels+'</div></section>';
+    return '<section><h3>'+t(season)+'</h3><div class="levels">'+levels+'</div></section>';
   }).join('');
-  const bonus = state.done < perSeason ? '' : '<button id="secret" class="bonus"><img src="'+asset('assets/bloom.svg')+'" alt="">Spring secret · '+state.paths.length+' / 2 paths '+icon('next')+'</button>';
-  show('Your garden','map','<p>'+state.done+' of '+puzzles.length+' puzzles complete</p>'+bonus+blocks+
-    '<button class="primary" id="resume">'+(story ? 'Return to story' : 'Keep playing')+'</button>');
+  const bonus = state.done < perSeason ? '' : '<button id="secret" class="bonus"><img src="'+asset('assets/bloom.svg')+'" alt="">'+t('Spring secret · {0} / 2 paths', state.paths.length)+' '+icon('next')+'</button>';
+  show('Your garden','map','<p>'+t('{0} of {1} puzzles complete', state.done, puzzles.length)+'</p>'+bonus+blocks+
+    '<button class="primary" id="resume">'+t(story ? 'Return to story' : 'Keep playing')+'</button>');
   $('resume').onclick = returnToStory;
   if (bonus) $('secret').onclick = secret;
   for (const btn of panel.querySelectorAll('[data-level]')) {
@@ -402,25 +421,28 @@ function journey() {
 }
 function finish() {
   show('A year in bloom','finish',
-    '<img src="'+asset('assets/happy.webp')+'" alt=""><p>You changed the garden through all four seasons. You discovered '+
-    Object.keys(state.book).length+' words and recalled '+Object.values(state.book).filter(w=>w.solo).length+
-    ' without hints.</p><button id="practice" class="primary">Practice words '+icon('next')+'</button>'+
-    '<button id="replay" class="text">Revisit a season</button>');
+    '<img src="'+asset('assets/happy.webp')+'" alt=""><p>'+t('You changed the garden through all four seasons. You discovered {0} words and recalled {1} without hints.',
+      Object.keys(state.book).length, Object.values(state.book).filter(w=>w.solo).length)+'</p><button id="practice" class="primary">'+t('Practice words')+' '+icon('next')+'</button>'+
+    '<button id="replay" class="text">'+t('Revisit a season')+'</button>');
   $('practice').onclick = review;
   $('replay').onclick = journey;
 }
 function settings() {
   show('Settings & help','settings',
-    '<div class="toggles"><label>Sound<input id="soundChoice" type="checkbox"></label>'+
-    '<label>Reduce motion<input id="motionChoice" type="checkbox"></label></div>'+
-    '<h3>How to play</h3><p>Give the spirit what it asks for. Drag one tile from the wooden tray onto a tile in the current word. You can also tap the two tiles in either order.</p>'+
-    '<p>Tap the spirit to hear the current word. Tap the speaker in the bubble to hear the goal. New words show their spelling. For familiar words, Hint reveals the spelling and a second hint shows the swap.</p>'+
-    '<h3>Keyboard</h3><p>Use the arrow keys and Enter, or press a tray number and then the position to replace (1 or 2). Press H for a hint and Esc to cancel.</p>'+
-    '<h3>Your progress</h3><p>Progress stays in this browser. Use the season button to revisit puzzles. An answer counts as recalled when you solve it on your first try without using help.</p>'+
-    '<details><summary>Credits</summary><p>Japanese Games · Kotoba Bloom 1.0<br>Illustrations generated with OpenAI and original Kana Rain artwork. Fonts by the Fraunces, Nunito and Zen Maru Gothic projects.</p>'+
-    '<p>Speech synthesized with HTS Voice “Mei” © 2009–2013 Nagoya Institute of Technology, MMDAgent Project Team. CC BY 3.0.</p>'+
-    '<a href="'+asset('VOICE.md')+'" target="_blank" rel="noopener">Voice credits</a> · <a href="'+asset('ART.md')+'" target="_blank" rel="noopener">Art and fonts</a> · '+
-    '<a href="'+asset('LICENSE.txt')+'" target="_blank" rel="noopener">License</a></details>');
+    '<div class="toggles"><label>'+t('Language')+'<select id="language" data-language></select></label>'+
+    '<label>'+t('Sound')+'<input id="soundChoice" type="checkbox"></label>'+
+    '<label>'+t('Reduce motion')+'<input id="motionChoice" type="checkbox"></label></div>'+
+    (standalone ? '' : '<button class="text" type="button" data-analytics-settings>'+t('Analytics and privacy')+'</button>')+
+    '<h3>'+t('How to play')+'</h3><p>'+t('Give the spirit what it asks for. Drag one tile from the wooden tray onto a tile in the current word. You can also tap the two tiles in either order.')+'</p>'+
+    '<p>'+t('Tap the spirit to hear the current word. Tap the speaker in the bubble to hear the goal. New words show their spelling. For familiar words, Hint reveals the spelling and a second hint shows the swap.')+'</p>'+
+    '<h3>'+t('Keyboard')+'</h3><p>'+t('Use the arrow keys and Enter, or press a tray number and then the position to replace (1 or 2). Press H for a hint and Esc to cancel.')+'</p>'+
+    '<h3>'+t('Your progress')+'</h3><p>'+t('Progress stays in this browser. Use the season button to revisit puzzles. An answer counts as recalled when you solve it on your first try without using help.')+'</p>'+
+    '<details><summary>'+t('Credits')+'</summary><p>Japanese Games · Kotoba Bloom 1.0<br>'+t('Illustrations generated with OpenAI and original Kana Rain artwork. Fonts by the Fraunces, Nunito and Zen Maru Gothic projects.')+'</p>'+
+    '<p>'+t('Speech synthesized with HTS Voice “Mei”')+' © 2009–2013 Nagoya Institute of Technology, MMDAgent Project Team. CC BY 3.0.</p>'+
+    '<a href="'+asset('VOICE.md')+'" target="_blank" rel="noopener">'+t('Voice credits')+'</a> · <a href="'+asset('ART.md')+'" target="_blank" rel="noopener">'+t('Art and fonts')+'</a> · '+
+    '<a href="'+asset('LICENSE.txt')+'" target="_blank" rel="noopener">'+t('License')+'</a></details>');
+  window.NihongoLanguage.controls();
+  if (!standalone) panel.querySelector('[data-analytics-settings]').onclick = () => window.NihongoAnalytics?.settings();
   $('soundChoice').checked = !state.muted;
   $('motionChoice').checked = state.calm;
   $('soundChoice').onchange = () => $('volume').click();
@@ -430,8 +452,21 @@ function settings() {
     save();
   };
 }
+window.addEventListener('nihongo-language-change', () => {
+  clearFeedback();
+  renderLabels();
+  if (!panel.open) return;
+  const focus = document.activeElement;
+  const restore = focus.id ? '#' + focus.id : focus.dataset.word ? '[data-word="' + focus.dataset.word + '"]' : null;
+  const scroll = panel.querySelector('.pages').scrollTop;
+  const credits = panel.querySelector('details')?.open;
+  ({ settings, collection:wordbook, map:journey, finish })[panel.className]();
+  if (credits) panel.querySelector('details').open = true;
+  panel.querySelector('.pages').scrollTop = scroll;
+  if (restore) panel.querySelector(restore)?.focus({ preventScroll:true });
+});
 $('settings').onclick = settings;
-$('wordbook').onclick = wordbook;
+$('wordbook').onclick = () => { assist(); wordbook(); };
 $('journey').onclick = journey;
 render();
 if (!standalone && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{

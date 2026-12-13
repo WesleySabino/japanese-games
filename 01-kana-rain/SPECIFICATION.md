@@ -50,7 +50,7 @@ New Katakana attempts are recorded like Hiragana ones: `form→sound`, `response
 
 ## Menus, results and compatibility
 
-Session preparation lives only on the title screen. Settings contains device effects and analytics/privacy. My Kana Garden retains familiarity, row audio, readiness, export and collapsed learning details. Results emphasize correct answers, wrong answers and expired drops, with first-try/correction counts and best streak as secondary details, then name the next row with the first-try hits its closest unready kana still need, with audio mistake cards and a focused one-minute review shortcut. Review also starts with three hearts.
+Session preparation lives only on the title screen. Settings contains language, device effects and analytics/privacy. My Kana Garden retains familiarity, row audio, readiness, export and collapsed learning details. Results emphasize correct answers, wrong answers and expired drops, with first-try/correction counts and best streak as secondary details, then name the next row with the first-try hits its closest unready kana still need, with audio mistake cards and a focused one-minute review shortcut. Review also starts with three hearts.
 
 The title menu fits the viewport without internal scrolling. The alphabet field is centered; the entry and answer-format hints follow the menu on separate lines. Limited-height and mobile layouts preserve those boundaries. `pnpm test:katakana-bridge` exercises the gate, katakana typing and pad input, and hiragana-partner hints alongside the existing suites.
 

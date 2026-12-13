@@ -24,7 +24,7 @@ The spirit puts away the umbrella and a **かめ** (turtle) appears. Change
 - **Hints** — the first hint reveals the spelling. The next demonstrates
   the swap. An incorrect answer also reveals a hint. A familiar alternative
   word briefly changes the scene before the puzzle resets.
-- **Settings** — adjust sound or reduce motion. The game also respects the
+- **Settings** — change the interface language, adjust sound or reduce motion. The game also respects the
   device's reduced-motion preference. All puzzles are playable silently.
 
 Each season has eight puzzles. Choose the season above the request to
@@ -34,8 +34,8 @@ flower to the pond.
 
 ## How the wordbook works
 
-The story introduces 16 words with pictures, Japanese spelling, English
-context and local audio. Later puzzles hide the target spelling. The
+The story introduces 16 words with pictures, Japanese spelling, translated
+meanings and local audio. Later puzzles hide the target spelling. The
 wordbook lets you replay a pronunciation and start a practice session with
 five tiles. It gives priority to recent difficulties and words with fewer
 successful independent attempts. Use the **Practice** menu above the request
@@ -55,7 +55,21 @@ The game stores progress, settings and word statistics under
 completed secret paths persist. Reloading returns to the story. Progress is
 separate from Kana Rain and may differ across browsers, files and server
 addresses. If storage is blocked, the game works for the current session.
-There are no analytics, accounts or remote speech services.
+The game uses local recordings and requires no account.
+
+## Language and optional analytics
+
+[Play online](https://kotoba-bloom.nihongogrove.top/). The browser’s primary
+language selects English, Spanish or Portuguese, with English as the fallback.
+Use the gear to change the language or restore the device setting. All three
+languages are also available in the standalone HTML file.
+
+The web edition uses the shared Nihongo Grove GA4 property `G-F69S8JDW5M`
+only after opt-in on the approved HTTPS hosts. Settings includes analytics
+and privacy controls. The first attempted swap sends `practice_start` and the
+solve sends `practice_complete` with a fixed mode of `story`, `practice` or
+`secret`. Answers, scores and progress are excluded. The standalone edition
+omits the analytics client. See the [privacy notice](privacy.html).
 
 ## Run locally
 

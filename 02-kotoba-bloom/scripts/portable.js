@@ -20,6 +20,9 @@ export function portable(files) {
     (_,file) => 'url("' + data(file) + '")');
   const html = read('index.html').toString()
     .replace(/<link rel="preload"[^>]*>/g, '')
+    .replace(/<(?:link|script)[^>]*assets\/nihongo-analytics\.[^>]*>(?:<\/script>)?/g, '')
+    .replace('<script defer src="assets/nihongo-language.js"></script>',
+      () => '<script>' + read('assets/nihongo-language.js').toString() + '</script>')
     .replace('src="assets/shallows.webp"', '')
     .replaceAll('assets/bloom.svg', data('assets/bloom.svg'))
     .replace('<link rel="stylesheet" href="style.css">', () => '<style>'+ css +'</style>')

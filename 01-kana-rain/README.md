@@ -6,7 +6,7 @@ available under the [MIT License](../LICENSE); audio and music keep their
 [separate notices](../THIRD_PARTY_NOTICES.md).
 [Contributions are welcome](../CONTRIBUTING.md).
 
-**Release: 1.13.1 — 9 November 2026.** See [release history](CHANGELOG.md).
+**Release 1.14.0 · 13 December 2026.** See [release history](CHANGELOG.md).
 
 Session and import phases now have explicit transitions. Hidden-tab resumes stay paused, panels retain their return destination, unfinished IME composition clears between sessions, and cancelled audio/import work cannot affect a later screen. The [state-machine map](STATE_MACHINES.md) records the runtime workflows, their owners and regression checks.
 
@@ -14,7 +14,7 @@ The production build packages the current game code and styles atomically with i
 
 Queued saves share a consolidation while every caller still journals immediately; private snapshots use independent tree copies instead of another JSON round trip. Reduced effects also removes moving filters/backdrop blurs and avoids creating hidden splash/ripple nodes. Storage keys, schema, history, progression, normal visuals and audio are retained. Run `pnpm test:smoother-saving` after `pnpm build` for native single-commit, large-history two-tab/close and reduced-effects regressions.
 
-Kana Rain is a small HTML/CSS/JavaScript arcade game: read a falling kana, type its sound, and keep the rain clear. Katakana opens after hiragana and is answered the same way. Hiragana and Katakana are the only playable alphabets. Instructions and controls are in English; the reading content is Japanese.
+Kana Rain is a small HTML/CSS/JavaScript arcade game: read a falling kana, type its sound, and keep the rain clear. Katakana opens after hiragana and is answered the same way. Hiragana and Katakana are the only playable alphabets. Controls, instructions and feedback follow the browser language in English, Spanish or Portuguese. The Japanese reading content stays the same.
 
 ## Journey — both alphabets
 
@@ -32,7 +32,7 @@ Run `pnpm test` and `pnpm build && pnpm test:journey` for the new progression an
 
 ## Existing game
 
-The illustrated garden, correct-answer/mistake/expiration counters, streaks, accelerating rain, pronunciation audio, touch sound pad and saved progress remain the core experience. The title screen asks only for **Alphabet**. All sessions use one shared pace and cautious new-kana recovery. Settings contains device effects and analytics/privacy controls; session setup is no longer repeated there.
+The illustrated garden, correct-answer/mistake/expiration counters, streaks, accelerating rain, pronunciation audio, touch sound pad and saved progress remain the core experience. The title screen asks only for **Alphabet**. All sessions use one shared pace and cautious new-kana recovery. Settings contains language, device effects and analytics/privacy controls. Session setup is no longer repeated there.
 
 The title menu fits the available height without internal scrolling. The alphabet field is centered, and the entry and input hints occupy separate lines so they remain readable on short screens. Settings includes the same sound toggle as the main sound button: both mute pronunciation, menu music and interface effects and remember the existing preference.
 

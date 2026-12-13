@@ -5,7 +5,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const root=path.resolve(__dirname,'..'),worker=fs.readFileSync(path.join(root,'sw.js'),'utf8');
 const {productionPlan,productionHtml}=require('../scripts/build.cjs');
 const origin='https://cache-test.invalid/rain/',href=file=>new URL(file,origin).href;
-const moduleFiles=['src/data.js','src/learner.js','src/audio.js','src/sfx.js','src/music.js','src/difficulty.js','src/novelty.js','src/game.js'];
+const moduleFiles=['src/translations.js','src/data.js','src/learner.js','src/audio.js','src/sfx.js','src/music.js','src/difficulty.js','src/novelty.js','src/game.js'];
 function setup(production,{fail}={}){
   const handlers={},requests=[],removed=[],stores=new Map([['kana-rain-previous',new Map([['sentinel','previous release']])],['unrelated-cache',new Map([['sentinel','unrelated data']])]]);
   const files=new Map(productionPlan().entries.map(e=>[href(e.file),e.generated!==undefined?Buffer.from(e.generated):fs.readFileSync(e.absolute)]));
@@ -30,7 +30,7 @@ test('production installs one atomic entry document, legacy compatibility runtim
   assert.equal(h.requests.filter(url=>url===origin).length,0);
   assert.equal(new Set(h.requests).size,h.requests.length,'each installed URL is requested once');
   for(const file of moduleFiles){assert.equal(entries.has(href(file)),false,'production never caches unused source copies');assert.equal(h.requests.includes(href(file)),false);}
-  for(const file of ['assets/game-runtime.js','src/style.css','assets/nihongo-analytics.css','assets/nihongo-analytics.js','about.html','art.html','privacy.html','assets/drop-stained.webp','assets/splash.webp','assets/ripple.webp'])assert(entries.has(href(file)),file+' available offline');
+  for(const file of ['assets/game-runtime.js','assets/nihongo-language.js','assets/pages.js','assets/privacy.js','src/style.css','assets/nihongo-analytics.css','assets/nihongo-analytics.js','about.html','art.html','privacy.html','assets/drop-stained.webp','assets/splash.webp','assets/ripple.webp'])assert(entries.has(href(file)),file+' available offline');
   assert.equal([...entries.keys()].filter(url=>url.endsWith('.mp3')).length,104);
   assert.equal(h.skipped,1);assert.deepEqual(h.removed,[],'install never removes the prior release');
   await h.activate();assert.deepEqual(h.removed,['kana-rain-previous']);assert(h.stores.has('unrelated-cache'));

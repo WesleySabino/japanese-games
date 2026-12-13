@@ -1,4 +1,5 @@
 import {words, perSeason, seasons} from './garden.js';
+import {t} from './translations.js';
 import {asset} from './assets.js';
 
 const $ = id => document.getElementById(id);
@@ -58,7 +59,7 @@ export function scene(state, animate = false, mistake = '') {
       '<img class="object '+(floating?'airborne':'')+'" src="'+art(now)+'" alt="" style="--base:'+base+'">';
   }
   actor.dataset.word = now;
-  actor.setAttribute('aria-label','Hear ' + words[now][0] + ' in Japanese');
+  actor.setAttribute('aria-label',t('Hear {0} in Japanese', t(words[now][0])));
   // Friends join the garden as the story progresses.
   const visitors = [[2,'かめ',24,21,11,'swim'],[19,'とり',12,48,7,'bird']];
   $('visitors').innerHTML = visitors.filter(([n,id]) => n <= done && id !== now)

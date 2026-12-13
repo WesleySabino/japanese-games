@@ -37,6 +37,7 @@ function browser({ host = 'kana-rain.nihongogrove.top', path = '/', cookie = '',
     api: window.NihongoAnalytics, window, document, writes, remoteScripts, cookies, intervals,
     accept: () => dialog.querySelector('[data-choice="accepted"]').click(),
     decline: () => dialog.querySelector('[data-choice="denied"]').click(),
+    follow: href => fire('click', { target: { closest: () => ({ href }) } }),
     focus: () => fire('focus'), poll: () => intervals.forEach(fn => fn()),
     commands: () => Array.from(window.dataLayer || [], args => Array.from(args)),
     events: () => Array.from(window.dataLayer || [], args => Array.from(args)).filter(args => args[0] === 'event')
@@ -84,8 +85,8 @@ test('preview, lookalike hosts, and HTTP cannot load GA even after consent', () 
   }
 });
 
-test('all three genuine hosts use bounded site_app identifiers', () => {
-  for (const [host, app] of [['nihongogrove.top', 'hub'], ['kana.nihongogrove.top', 'core'], ['kana-rain.nihongogrove.top', 'rain']]) {
+test('all four genuine hosts use bounded site_app identifiers', () => {
+  for (const [host, app] of [['nihongogrove.top', 'hub'], ['kana.nihongogrove.top', 'core'], ['kana-rain.nihongogrove.top', 'rain'], ['kotoba-bloom.nihongogrove.top', 'bloom']]) {
     const b = browser({ host, app: 'untrusted', cookie: 'ng_analytics_consent=accepted' });
     assert.equal(b.events()[0][2].site_app, app);
   }
@@ -218,5 +219,44 @@ test('focus and polling observe shared denial without a custom event', () => {
     b.remoteScripts[0].onload(); b.cookies.set('ng_analytics_consent', 'denied'); b[method]();
     assert.equal(b.window['ga-disable-' + id], true);
     assert.deepEqual(b.commands(), []);
+  }
+});
+
+test('the portal measures approved game destinations only after opt-in', () => {
+  const hub = browser({ host: 'nihongogrove.top' });
+  hub.follow('https://kana-rain.nihongogrove.top/');
+  assert.deepEqual(hub.events(), []);
+  hub.accept();
+  hub.follow('https://kotoba-bloom.nihongogrove.top/?private=secret');
+  hub.follow('https://kana-rain.nihongogrove.top/');
+  hub.follow('https://kotoba-bloom.nihongogrove.top.other.example/');
+  hub.follow('https://nihongogrove.top/#games');
+  hub.follow('https://youtube.com/');
+  assert.deepEqual(hub.events().map(([, name, data]) => [name, data.target_app]), [
+    ['page_view', undefined], ['app_open', 'bloom'], ['app_open', 'rain']
+  ]);
+  assert.ok(!JSON.stringify(hub.commands()).includes('secret'));
+});
+
+test('Bloom practice events have fixed categories and exclude progress and answers', () => {
+  const bloom = browser({ host: 'kotoba-bloom.nihongogrove.top', cookie: 'ng_analytics_consent=accepted' });
+  assert.equal(bloom.events()[0][2].page_title, 'Kotoba Bloom');
+  for (const practice_mode of ['story', 'secret', 'practice']) {
+    assert.ok(bloom.api.track('practice_start', { practice_mode }));
+    assert.ok(bloom.api.track('practice_complete', { practice_mode, completion_reason: 'completed' }));
+  }
+  for (const params of [{ practice_mode: 'かめ' }, { practice_mode: 'story', score: 3 }, { practice_mode: 'practice', answer: 'あめ' }]) {
+    assert.equal(bloom.api.track('practice_start', params), false);
+  }
+  assert.equal(bloom.api.track('practice_complete', { practice_mode: 'story', completion_reason: 'hearts_lost' }), false);
+  bloom.decline();
+  assert.equal(bloom.api.track('practice_start', { practice_mode: 'story' }), false);
+});
+
+test('the two independently published games carry the same privacy, language and analytics files', async () => {
+  for (const file of ['privacy.html', 'assets/privacy.js', 'assets/nihongo-analytics.css', 'assets/nihongo-analytics.js', 'assets/nihongo-language.js']) {
+    const rain = await readFile(new URL('../' + file, import.meta.url), 'utf8');
+    const bloom = await readFile(new URL('../../02-kotoba-bloom/' + file, import.meta.url), 'utf8');
+    assert.equal(rain, bloom, file);
   }
 });

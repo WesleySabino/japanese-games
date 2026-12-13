@@ -1,5 +1,11 @@
 # Kana Rain releases
 
+## 1.14.0 — 2026-12-13
+
+- Choose English, Spanish or Portuguese from the browser language, defaulting to English. Players can override it or restore automatic selection in Settings.
+- Share the display language and opt-in analytics controls with Kotoba Bloom and the Nihongo Grove portal. Keep language independent of analytics and learner records.
+- Include the translated menus, live feedback, lessons, help, standalone pages and privacy information in the new offline cache. Keep the saved-progress format unchanged.
+
 ## 1.13.1 — 2026-11-09
 
 - Give session and import workflows explicit transition tables and expose a read-only lifecycle snapshot for debugging and automation. Document the runtime state machines, owners and compatibility contracts.

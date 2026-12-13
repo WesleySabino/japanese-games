@@ -393,6 +393,7 @@ async function exerciseDesktopResults(errors){
     console.log('PASS: focused mobile menu/game/dialogs, mascot behind field, stable romaji, touch/native Enter/Space and preserved partial input.');
     await browser.close();server.kill();return;
   }
+  await require('./languages.browser.cjs').checkLanguages(browser,'http://127.0.0.1:4180/');
   await require('./input.browser.cjs').checkPrefixInput(browser,'http://127.0.0.1:4180/');
   await require('./lifecycle.browser.cjs').checkLifecycle(browser,'http://127.0.0.1:4180/');
   const context=await gameContext({viewport:{width:1440,height:1000}});

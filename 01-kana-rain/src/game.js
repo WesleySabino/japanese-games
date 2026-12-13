@@ -2,6 +2,8 @@
   'use strict';
   const D=window.JPData, L=window.Learner, A=window.KanaAudio, R=window.KanaDifficulty, N=window.KanaNovelty, FACET='form→sound', GAME='kana-rain';
   const $=id=>document.getElementById(id), normalize=s=>s.trim().toLowerCase().normalize('NFKC');
+  // Headless integrations can also run this module without the page shell.
+  const tr=window.NihongoLanguage?.t || ((text,...values)=>values.length?text.replace(/\{(\d+)\}/g,(_,i)=>values[i]):text);
   await L.ready;
   let gd=L.gameData(GAME);
   gd.rows=gd.rows || {hiragana:1,katakana:1}; gd.best=gd.best || {}; gd.accuracy=gd.accuracy || {};
@@ -121,7 +123,7 @@
     for(const chunk of text.normalize('NFKC').match(/[\p{Script=Katakana}\u30fc\u3099\u309a]+/gu)||[]){
       for(let at=0;at<chunk.length;){
         const k=katakanaFeedbackForms.find(k=>chunk.startsWith(k.char,at));
-        if(!k||!canShowFeedbackKana(k.id))return 'an unlearned kana';
+        if(!k||!canShowFeedbackKana(k.id))return tr('an unlearned kana');
         at+=k.char.length;
       }
     }
@@ -149,6 +151,10 @@
     if($('progressDialog').open)clearImportPreview();
     document.querySelectorAll('dialog.game-dialog[open]').forEach(d=>d.close());panelOrigins.clear();
   }
+  function panelLabels(){
+    $('gardenContext').textContent=tr(running()?'GAME PAUSED':'ONE DROP AT A TIME');
+    $('settingsNote').textContent=(running()?tr('Your current session is paused.')+' ':'')+tr('Progress stays on this device when storage is available; export a backup from My Kana Garden.');
+  }
   function openPanel(id){
     if(importBusy())return;
     const current=document.querySelector('dialog[open]');
@@ -156,8 +162,8 @@
     const origin=panelOrigins.get(current?.id)||(current?.id==='pauseOverlay'?'pause':current?.id==='results'?'results':running()?G.phase==='paused'?'pause':'game':'title');
     if(running())pause(true,false);
     closeDialogs();panelOrigins.set(id,origin);renderMenu();
-    if(id==='progressDialog'){$('gardenContext').textContent=running()?'GAME PAUSED':'ONE DROP AT A TIME';renderImportAvailability();exposeReference();}
-    if(id==='settingsDialog')$('settingsNote').textContent=(running()?'Your current session is paused. ':'')+'Progress stays on this device when storage is available; export a backup from My Kana Garden.';
+    panelLabels();
+    if(id==='progressDialog'){renderImportAvailability();exposeReference();}
     $(id).showModal();
     if(id==='progressDialog')renderProgress(true);
     $(id).querySelector('.dialog-close')?.focus({preventScroll:true});
@@ -184,6 +190,7 @@
     $('pauseOverlay').showModal();$('resumeBtn').focus({preventScroll:true});$('pauseOverlay').querySelector('.dialog-panel').scrollTop=0;
   }
   const rowNames={a:'Vowels',nn:'N',ky:'K combinations',sy:'SH combinations',ty:'CH combinations'};
+  const rowLabel=row=>rowNames[row]?tr(rowNames[row]):tr('{0}-row',row.toUpperCase());
   const facet=()=>FACET;
   const symbol=id=>id.slice(id.indexOf(':')+1);
   function unlocked(script){const rows=D.rowsOrder.slice(0,explore?D.rowsOrder.length:gd.rows[script]);return D.kana.filter(k=>k.script===script && rows.includes(k.row));}
@@ -237,6 +244,10 @@
     clearTimeout(feedbackTimer);if(!currentFeedback||G?.paused)return;
     feedbackUntil=performance.now()+currentFeedback.ms;feedbackTimer=setTimeout(clearFeedback,currentFeedback.ms);
   }
+  function renderFeedback(){
+    const text=currentFeedback?.text;
+    if(text)$('feedback').textContent=typeof text==='function'?text():text;
+  }
   function flash(text,bad=false,ms=1800,priority=bad?4:0,onShow=null){
     const now=performance.now();
     if(currentFeedback && (now<feedbackUntil || G?.paused)){
@@ -246,7 +257,7 @@
     }
     clearTimeout(feedbackTimer);feedbackPriority=priority;feedbackUntil=performance.now()+ms;
     currentFeedback={text,bad,ms,priority,onShow:null};
-    $('feedback').textContent=text;$('feedback').className='feedback show'+(bad?' bad':'');
+    renderFeedback();$('feedback').className='feedback show'+(bad?' bad':'');
     onShow?.();scheduleFeedback();
   }
   function celebrate(text,kind='streak'){
@@ -267,53 +278,53 @@
     const rows=unlocked(script).map(readiness),pending=rows.filter(x=>!x.ready).map(x=>({k:x.k,need:hitsToReady(x)})).sort((a,b)=>a.need-b.need);
     const visible=pending.filter(({k})=>canShowFeedbackKana(k.id)).slice(0,4);
     const shown=visible.map(({k,need})=>`<span class="next-kana"><span lang="ja">${escapeText(k.char)}</span> +${need}</span>`).join(' '),more=pending.length-visible.length;
-    const heading=next?'Next: '+(rowNames[next]||next.toUpperCase()+'-row'):pending.length?'Finish Hiragana':'Hiragana complete · Katakana ready';
-    box.innerHTML=`<p class="next-heading"><b>${escapeText(heading)}</b><span class="next-ready">${rows.length-pending.length} / ${rows.length} kana ready</span></p>`+
-      (pending.length?`<p class="next-needs"><span class="next-label">First-try hits to go</span> ${shown}${more>0?` <span class="next-more">+${more} more kana</span>`:''}</p>`:'');
+    const heading=next?tr('Next: {0}',rowLabel(next)):pending.length?tr('Finish Hiragana'):tr('Hiragana complete · Katakana ready');
+    box.innerHTML=`<p class="next-heading"><b>${escapeText(heading)}</b><span class="next-ready">${tr('{0} / {1} kana ready',rows.length-pending.length,rows.length)}</span></p>`+
+      (pending.length?`<p class="next-needs"><span class="next-label">${tr('First-try hits to go')}</span> ${shown}${more>0?` <span class="next-more">${tr('+{0} more kana',more)}</span>`:''}</p>`:'');
     box.classList.remove('hidden');
   }
   function renderUnlocks(script){
     const count=gd.rows[script],next=D.rowsOrder[count],rows=unlocked(script).map(readiness),ready=rows.filter(x=>x.ready).length;
-    $('unlockSummary').textContent=explore?'All rows available in exploration':!next?'All rows unlocked':`${ready} / ${rows.length} kana ready for the next row`;
+    $('unlockSummary').textContent=explore?tr('All rows available in exploration'):!next?tr('All rows unlocked'):tr('{0} / {1} kana ready for the next row',ready,rows.length);
     $('unlockBar').style.width=(rows.length?ready/rows.length*100:0)+'%';
-    $('unlockDetails').innerHTML=rows.map(({k,correct,accuracy,attempts,ready})=>`<div class="unlock-item ${ready?'ready':'pending'}"><span lang="ja">${k.char}</span><span>${k.romaji}</span><small>${Math.min(2,correct)}/2 first-try hits · ${attempts?Math.floor(accuracy*100)+'%':'No answers yet'}</small><span aria-label="${ready?'Ready':'Keep practicing'}">${ready?'✓':'○'}</span></div>`).join('');
+    $('unlockDetails').innerHTML=rows.map(({k,correct,accuracy,attempts,ready})=>`<div class="unlock-item ${ready?'ready':'pending'}"><span lang="ja">${k.char}</span><span>${k.romaji}</span><small>${tr('{0}/2 first-try hits',Math.min(2,correct))} · ${attempts?Math.floor(accuracy*100)+'%':tr('No answers yet')}</small><span aria-label="${ready?tr('Ready'):tr('Keep practicing')}">${ready?'✓':'○'}</span></div>`).join('');
   }
   function spirit(mood){clearTimeout(spiritTimer);$('fieldSpirit').className='spirit '+mood;spiritTimer=setTimeout(()=>$('fieldSpirit').className='spirit idle',900);}
   function renderMenu(){
     unlockKatakana();unlockJourneyMix();
     const names={hira:'Hiragana',kata:'Katakana',journey:'Journey (both)'};
-    [...$('mode').options].forEach(o=>{o.disabled=!modeAvailable(o.value);o.textContent=names[o.value]+(o.disabled?' · Complete Hiragana first':'');});
+    [...$('mode').options].forEach(o=>{o.disabled=!modeAvailable(o.value);o.textContent=tr(names[o.value])+(o.disabled?' · '+tr('Complete Hiragana first'):'');});
     if(!running()&&!modeAvailable(cfg.mode))cfg.mode='hira';$('mode').value=cfg.mode;$('mode').disabled=!!running();
-    $('menuHint').innerHTML=cfg.mode==='journey'?escapeText({hiragana:'Grow your Hiragana, then discover Katakana.',katakana:'Learn the five Katakana vowels, then mix both alphabets.',mixed:'Hiragana and Katakana in one rain. Same sound controls.'}[journeyStage()]):'Romaji · <kbd>Enter</kbd> to begin';
+    $('menuHint').innerHTML=cfg.mode==='journey'?escapeText({hiragana:tr('Grow your Hiragana, then discover Katakana.'),katakana:tr('Learn the five Katakana vowels, then mix both alphabets.'),mixed:tr('Hiragana and Katakana in one rain. Same sound controls.')}[journeyStage()]):tr('Romaji · <kbd>Enter</kbd> to begin');
     document.querySelectorAll('[data-script]').forEach(b=>{b.disabled=b.dataset.script==='katakana'&&!modeAvailable('kata');});
     if(mapScript==='katakana'&&!modeAvailable('kata'))mapScript='hiragana';
     const sc=mapScript, rows=unlocked(sc), count=explore?D.rowsOrder.length:gd.rows[sc], row=D.rowsOrder[count-1];
-    const current=rows.filter(k=>k.row===row);$('rowName').textContent=rowNames[row]||row.toUpperCase()+'-row';
-    $('lesson').innerHTML=current.map(k=>`<button data-kana="${k.char}" data-known="${L.mastery(k.id,FACET)>=.55}" aria-label="Listen to ${k.char}, ${readingLabel(k.id)}">${k.char}<small>${readingLabel(k.id)}</small></button>`).join('');
-    $('unlockNote').textContent=explore?'Exploration: all kana are available.':'Each available kana needs 2 correct first answers and at least 85% first-answer accuracy. Reading hints and pronunciation do not block unlocks.';
-    const next=D.rowsOrder[count];$('milestone').textContent=next?'Meet '+(rowNames[next]||next.toUpperCase()+'-row'):'Your whole kana garden';
-    $('milestoneKana').textContent=next?D.kana.filter(k=>k.script===sc && k.row===next).map(k=>k.char).join(' '):'Keep your reading growing';
+    const current=rows.filter(k=>k.row===row);$('rowName').textContent=rowLabel(row);
+    $('lesson').innerHTML=current.map(k=>`<button data-kana="${k.char}" data-known="${L.mastery(k.id,FACET)>=.55}" aria-label="${tr('Listen to {0}, {1}',k.char,readingLabel(k.id))}">${k.char}<small>${readingLabel(k.id)}</small></button>`).join('');
+    $('unlockNote').textContent=explore?tr('Exploration: all kana are available.'):tr('Each available kana needs 2 correct first answers and at least 85% first-answer accuracy. Reading hints and pronunciation do not block unlocks.');
+    const next=D.rowsOrder[count];$('milestone').textContent=next?tr('Meet {0}',rowLabel(next)):tr('Your whole kana garden');
+    $('milestoneKana').textContent=next?D.kana.filter(k=>k.script===sc && k.row===next).map(k=>k.char).join(' '):tr('Keep your reading growing');
     invalidateProgress();renderEffects();
   }
   function renderMap(){
     const items=D.kana.filter(k=>k.script===mapScript), available=new Set(unlocked(mapScript).map(k=>k.id));
-    $('masteryMap').innerHTML=items.map(k=>{const m=L.mastery(k.id,FACET);const cls=m===0?'new':m<.55?'learning':m<.75?'known':'strong';return `<button class="${cls} ${available.has(k.id)?'':'locked'} ${k.kind==='yoon'?'compound':''}" data-kana="${k.char}" title="${k.char} · ${readingLabel(k.id)} · ${Math.round(m*100)}% familiarity" aria-label="Listen to ${k.char}, ${readingLabel(k.id)}, ${Math.round(m*100)} percent familiarity">${k.char}</button>`;}).join('');
+    $('masteryMap').innerHTML=items.map(k=>{const m=L.mastery(k.id,FACET);const cls=m===0?'new':m<.55?'learning':m<.75?'known':'strong';return `<button class="${cls} ${available.has(k.id)?'':'locked'} ${k.kind==='yoon'?'compound':''}" data-kana="${k.char}" title="${k.char} · ${readingLabel(k.id)} · ${tr('{0}% familiarity',Math.round(m*100))}" aria-label="${tr('Listen to {0}, {1}, {2} percent familiarity',k.char,readingLabel(k.id),Math.round(m*100))}">${k.char}</button>`;}).join('');
     const known=items.filter(k=>L.mastery(k.id,FACET)>=.55).length, pct=Math.round(known/items.length*100);
-    $('masteryCount').textContent=`${known} / ${items.length} familiar`;$('masteryPercent').textContent=pct+'%';$('masteryBar').style.width=pct+'%';
+    $('masteryCount').textContent=tr('{0} / {1} familiar',known,items.length);$('masteryPercent').textContent=pct+'%';$('masteryBar').style.width=pct+'%';
     $('totalLearned').textContent=D.kana.filter(k=>L.mastery(k.id,FACET)>=.55).length;
   }
   function renderLearningStats(){
     const events=(L.attempts?.()||[]).filter(e=>e.gameId===GAME&&e.facet===FACET&&D.kanaById[e.itemId]);
     const independent=events.filter(e=>e.firstAttempt&&e.outcome!=='timeout'&&e.assistance===false),correct=independent.filter(e=>e.correct).length,help=events.filter(e=>e.correct&&e.assistance===true).length;
-    $('learningStats').innerHTML=`<p><strong>${correct}/${independent.length}</strong> independent first answers · <strong>${help}</strong> correct answers with help.</p><p>Reading hints, recent audio and corrections count as help. Familiarity estimates practice; it does not prove long-term retention.</p>`;
+    $('learningStats').innerHTML=`<p><strong>${correct}/${independent.length}</strong> ${tr('independent first answers')} · <strong>${help}</strong> ${tr('correct answers with help.')}</p><p>${tr('Reading hints, recent audio and corrections count as help. Familiarity estimates practice; it does not prove long-term retention.')}</p>`;
   }
   function importMessage(text,kind='info'){
-    $('importStatus').textContent=text;$('importStatus').dataset.kind=kind;
+    $('importStatus').textContent=tr(text);$('importStatus').dataset.kind=kind;
   }
   function renderImportAvailability(){
     const blocked=!!running(),busy=importBusy();
     $('importBtn').disabled=blocked||busy;
-    $('importAvailability').textContent=blocked?'Finish your current session before importing progress. You can export a backup at any time.':'Choose a JSON file, review it, then apply. Export a backup first if you want a separate copy of your current progress.';
+    $('importAvailability').textContent=blocked?tr('Finish your current session before importing progress. You can export a backup at any time.'):tr('Choose a JSON file, review it, then apply. Export a backup first if you want a separate copy of your current progress.');
     for(const id of ['applyImportBtn','cancelImportBtn','importBackupBtn','exportBtn','closeGarden','returnGarden'])$(id).disabled=busy;
     $('applyImportBtn').disabled=blocked||importFlow.phase!=='preview';
     $('importPreview').setAttribute('aria-busy',String(busy||importFlow.phase==='reading'));
@@ -342,7 +353,7 @@
       const text=await file.text();
       if(readId!==importFlow.revision||!$('progressDialog').open)return;
       const summary=L.previewImport(text);
-      const rows=[['Answers in the file',summary.attempts],['Reading and audio references',summary.exposures],['New answer records',summary.addedAttempts],['New reference records',summary.addedExposures],['Hiragana rows after import',summary.hiraganaRows],['Katakana rows after import',summary.katakanaRows],['Familiar Hiragana after import',summary.hiraganaFamiliar],['Katakana access after import',summary.katakanaUnlocked?'Available':'Locked']];
+      const rows=[[tr('Answers in the file'),summary.attempts],[tr('Reading and audio references'),summary.exposures],[tr('New answer records'),summary.addedAttempts],[tr('New reference records'),summary.addedExposures],[tr('Hiragana rows after import'),summary.hiraganaRows],[tr('Katakana rows after import'),summary.katakanaRows],[tr('Familiar Hiragana after import'),summary.hiraganaFamiliar],[tr('Katakana access after import'),summary.katakanaUnlocked?tr('Available'):tr('Locked')]];
       $('importSummary').replaceChildren(...rows.flatMap(([label,value])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=String(value);return [dt,dd];}));
       $('importFilename').textContent=file.name;$('importEstimateNote').classList.toggle('hidden',!summary.manualEstimate);
       transitionImport('PREVIEW',text);$('importPreview').classList.remove('hidden');importMessage('Preview ready. Your progress has not changed.');renderImportAvailability();
@@ -374,7 +385,7 @@
     if(document.hidden){pause(true);return;}
     if(!transitionSession('COUNTDOWN'))return;
     G.countdownEnd=performance.now()+3000;G.countdownValue=3;
-    $('countdownTitle').textContent=title;$('countdownNumber').textContent='3';$('countdownOverlay').classList.remove('hidden');
+    G.countdownTitle=title;$('countdownTitle').textContent=tr(title);$('countdownNumber').textContent='3';$('countdownOverlay').classList.remove('hidden');
     $('answer').disabled=true;$('submitBtn').disabled=true;$('skipCountdown').focus({preventScroll:true});sfx('tick');
     syncAnimationState();wakeLoop();
   }
@@ -539,12 +550,15 @@
   function updateTarget(){
     const t=lowest();if(t===G.target)return;
     G.target?.el.classList.remove('target');G.target=t;t?.el.classList.add('target');
+    renderGuidance();
+  }
+  function renderGuidance(){
     // The pad never changes with the drops; only the shared guidance is refreshed.
     renderPadPrompt();
     $('inputScript').textContent='a';
-    $('inputFormat').textContent='Type romaji';
-    $('targetHint').textContent='Any drop · highlighted first';
-    $('inputNote').textContent='Answers flow automatically. Enter to submit.';
+    $('inputFormat').textContent=tr('Type romaji');
+    $('targetHint').textContent=tr('Any drop · highlighted first');
+    $('inputNote').textContent=tr('Answers flow automatically. Enter to submit.');
   }
   function score(round,response){return [{...response,itemId:round.id,facet:round.facet||FACET,responseFormat:round.responseFormat||'romaji',gameId:GAME}];}
   function record(d,correct,detail={}){
@@ -580,7 +594,7 @@
     G.bestStreak=Math.max(G.bestStreak,G.streak);
     playReading(d.id,'answer-feedback');
     flash(`${symbol(d.id)} · ${readingLabel(d.id)} ✓`,false,1000,0,()=>exposeReading(d.id,'answer-feedback'));
-    if([5,10,20].includes(G.streak))celebrate(`${G.streak} in a row!`);
+    if([5,10,20].includes(G.streak))celebrate(tr('{0} in a row!',G.streak));
     effect(d,'splash');spirit('happy');remove(d,true);checkUnlock();hud();invalidateProgress();updateTarget();
   }
   function confusionFor(d,text){
@@ -592,14 +606,14 @@
     const detail=confusionFor(d,text),chosen=D.kanaById[detail.chosenItemId];
     record(d,false,{...detail,response:text,inputMethod:method});G.mistakes.add(d.id);d.wrong++;d.v=Math.min(2.2,d.v*1.45);d.el.classList.add('stained');G.streak=0;spirit('worried');
     const visibleChosen=chosen&&canShowFeedbackKana(chosen.id);
-    flash(`${symbol(d.id)} = ${readingLabel(d.id)}. You ${method==='composer'?'chose':'typed'} ${feedbackResponse(text)}${visibleChosen?' → '+chosen.char:''}.`,true,3500,4,()=>exposeReading(d.id,'correction'));playReading(d.id,'correction');
+    flash(()=>`${symbol(d.id)} = ${readingLabel(d.id)}. ${tr(method==='composer'?'You chose':'You typed')} ${feedbackResponse(text)}${visibleChosen?' → '+chosen.char:''}.`,true,3500,4,()=>exposeReading(d.id,'correction'));playReading(d.id,'correction');
     if(visibleChosen && (G.reviewIds||candidates()).includes(chosen.id)){G.confs.add(d.id+'|'+chosen.id);G.queue=G.queue.filter(e=>e.id!==d.id && e.id!==chosen.id);G.queue.splice(Math.min(2,G.queue.length),0,{id:d.id,partner:chosen.id});}
     else G.queue.splice(Math.min(2,G.queue.length),0,{id:d.id});hud();invalidateProgress();
   }
   function miss(d){
     if(G.over||!G.drops.includes(d))return;record(d,null,{outcome:'timeout',reason:'timeout'});G.missed.add(d.id);G.lives--;G.expirations++;G.streak=0;
     G.pendingAnswer=null;$('answer').value='';resetPad();
-    flash(`Lost a heart. ${symbol(d.id)} = ${readingLabel(d.id)}.`,true,3500,4,()=>exposeReading(d.id,'timeout-feedback'));
+    flash(()=>`${tr('Lost a heart.')} ${symbol(d.id)} = ${readingLabel(d.id)}.`,true,3500,4,()=>exposeReading(d.id,'timeout-feedback'));
     playReading(d.id,'timeout-feedback');
     clearTimeout(heartTimer);document.body.classList.remove('heart-hit');void $('heartLoss').offsetWidth;document.body.classList.add('heart-hit');$('heartLoss').classList.remove('hidden');
     sfx('heart');heartTimer=setTimeout(()=>{document.body.classList.remove('heart-hit');$('heartLoss').classList.add('hidden');},900);
@@ -612,18 +626,18 @@
     scripts.forEach(sc=>{if(gd.rows[sc]>=D.rowsOrder.length)return;
       if(unlocked(sc).every(k=>readiness(k).ready)){
         gd.rows[sc]++;L.flush();const row=D.rowsOrder[gd.rows[sc]-1];
-        const label=sc==='katakana'?(rowNames[row]||row.toUpperCase()+'-row'):D.kana.filter(k=>k.script===sc && k.row===row).map(k=>k.char).join(' ');
-        flash('A new row is growing: '+label,false,4000,3);sfx('unlock');G.queue=[];
+        const label=sc==='katakana'?null:D.kana.filter(k=>k.script===sc && k.row===row).map(k=>k.char).join(' ');
+        flash(()=>tr('A new row is growing: {0}',sc==='katakana'?rowLabel(row):label),false,4000,3);sfx('unlock');G.queue=[];
       }
     });
     unlockKatakana();unlockJourneyMix();
     if(G.mode==='journey'&&!G.reviewIds&&G.journeyStage!==journeyStage()){
       G.journeyStage=journeyStage();G.queue=[];G.nextScript='katakana';
-      renderGameLabel();celebrate(G.journeyStage==='mixed'?'Both alphabets, one rain!':'Your Katakana rain begins!','unlock');
+      renderGameLabel();celebrate(G.journeyStage==='mixed'?tr('Both alphabets, one rain!'):tr('Your Katakana rain begins!'),'unlock');
     }
   }
   function renderGameLabel(){
-    $('gameLabel').textContent=(G.reviewIds?'Review · ':'')+(G.mode==='journey'?journeyNames[G.journeyStage]:{hira:'Hiragana',kata:'Katakana'}[G.mode]);
+    $('gameLabel').textContent=(G.reviewIds?tr('Review ·')+' ':'')+(G.mode==='journey'?tr(journeyNames[G.journeyStage]):{hira:'Hiragana',kata:'Katakana'}[G.mode]);
   }
   function submitMatchedAnswer(drop,value,method='typing'){
     G.pendingAnswer=null;drop.submittedResponse=value;drop.submittedMethod=method;$('answer').value='';hit(drop);
@@ -680,7 +694,7 @@
     statText('streak',G.streak>1?'×'+G.streak:'—');
     statText('time',fmt(G.t));
     $('lives').textContent='♥ '.repeat(G.lives)+'♡ '.repeat(G.totalLives-G.lives);
-    $('lives').setAttribute('aria-label',`${G.lives} of 3 hearts remaining`);document.body.classList.toggle('low-hearts',G.lives===1);
+    $('lives').setAttribute('aria-label',tr('{0} of 3 hearts remaining',G.lives));document.body.classList.toggle('low-hearts',G.lives===1);
   }
   function pause(value=(G?.countingDown||!G?.paused),showDialog=true){
     if(!running())return;
@@ -698,47 +712,52 @@
     if(value)stopLoop();syncAnimationState();
   }
   function dispose(){cancelCountdown();A.stop();composing=false;feedbackQueue=[];clearFeedback();if(G){G.pendingAnswer=null;transitionSession('END');G.drops.forEach(d=>{dropResizeObserver.unobserve?.(d.el);d.el.remove();});G.drops=[];}resetPad();syncAnimationState();L.flush();}
+  function renderResults(reason){
+    const firstCorrect=G.events.filter(e=>e.firstAttempt&&e.correct),corrected=G.events.filter(e=>e.correct&&!e.firstAttempt);
+    $('resultTitle').textContent=G.correct?tr('Nice practice!'):tr('Ready for another rain?');
+    $('resultMessage').textContent=tr(reason)+'. '+(G.correct?tr('Every answer is practice.'):tr('Listen to a few kana, then try again.'));
+    $('resultStats').innerHTML=`<div><b>${G.correct}</b><small>${tr('CORRECT ANSWERS')}</small></div><div><b>${G.errors}</b><small>${tr('WRONG ANSWERS')}</small></div><div><b>${G.expirations}</b><small>${tr('EXPIRED DROPS')}</small></div>`;
+    $('resultDetails').textContent=tr('{0} first-try · {1} after correction · Best streak {2}',firstCorrect.length,corrected.length,G.bestStreak);
+    renderNextRow(cfg.mode==='kata'||cfg.mode==='journey'&&modeAvailable('kata')?'katakana':'hiragana');
+    const review=[...new Set([...G.mistakes,...G.missed,...[...G.confs].flatMap(c=>c.split('|'))])].filter(canShowFeedbackKana);
+    lastReview=review.filter(id=>reviewCandidates().includes(id));$('reviewPracticeBtn').classList.toggle('hidden',!lastReview.length);
+    $('resultReview').innerHTML=review.length?'<p class="review-heading"><b>'+tr('A little more practice')+'</b><span class="review-hint">'+tr('Tap to listen')+'</span></p><div class="review-grid">'+review.map(id=>{
+      const char=symbol(id),reading=readingLabel(id);
+      const tag=A.hasRecording(char)?'button':'div';
+      return `<${tag} class="review-card" ${tag==='button'?`type="button" data-kana="${escapeText(char)}" aria-label="${tr('Listen to {0}, {1}',escapeText(char),escapeText(reading))}"`:''}><span lang="ja">${escapeText(char)}</span><small>${escapeText(reading)}</small>${tag==='button'?'<span class="review-audio" aria-hidden="true">♪</span>':''}</${tag}>`;
+    }).join('')+'</div>':`<p class="review-empty">${G.correct?tr('Keep the streak growing.'):tr('Listen to the current row, then try again.')}</p>`;
+    return review;
+  }
   function end(reason,completionReason='manual_finish'){
     if(!G||G.over)return;
-    const firstCorrect=G.events.filter(e=>e.firstAttempt&&e.correct),corrected=G.events.filter(e=>e.correct&&!e.firstAttempt);
     // Keep historical point records intact; counts never overwrite or convert those values.
     gd.sessions=(gd.sessions||0)+1;L.flush();
     // Explicit end reasons, never inferred from UI copy; no answer, count, or item data leaves the app.
     if(G.analyticsStarted)window.NihongoAnalytics?.track('practice_complete',{practice_mode:G.reviewIds?'review':G.mode,completion_reason:completionReason});
-    $('resultTitle').textContent=G.correct?'Nice practice!':'Ready for another rain?';
-    $('resultMessage').textContent=reason+'. '+(G.correct?'Every answer is practice.':'Listen to a few kana, then try again.');
-    $('resultStats').innerHTML=`<div><b>${G.correct}</b><small>CORRECT ANSWERS</small></div><div><b>${G.errors}</b><small>WRONG ANSWERS</small></div><div><b>${G.expirations}</b><small>EXPIRED DROPS</small></div>`;
-    $('resultDetails').textContent=`${firstCorrect.length} first-try · ${corrected.length} after correction · Best streak ${G.bestStreak}`;
-    renderNextRow(cfg.mode==='kata'||cfg.mode==='journey'&&modeAvailable('kata')?'katakana':'hiragana');
-    const review=[...new Set([...G.mistakes,...G.missed,...[...G.confs].flatMap(c=>c.split('|'))])].filter(canShowFeedbackKana);
-    lastReview=review.filter(id=>reviewCandidates().includes(id));$('reviewPracticeBtn').classList.toggle('hidden',!lastReview.length);
-    $('resultReview').innerHTML=review.length?'<p class="review-heading"><b>A little more practice</b><span class="review-hint">Tap to listen</span></p><div class="review-grid">'+review.map(id=>{
-      const char=symbol(id),reading=readingLabel(id);
-      const tag=A.hasRecording(char)?'button':'div';
-      return `<${tag} class="review-card" ${tag==='button'?`type="button" data-kana="${escapeText(char)}" aria-label="Listen to ${escapeText(char)}, ${escapeText(reading)}"`:''}><span lang="ja">${escapeText(char)}</span><small>${escapeText(reading)}</small>${tag==='button'?'<span class="review-audio" aria-hidden="true">♪</span>':''}</${tag}>`;
-    }).join('')+'</div>':`<p class="review-empty">${G.correct?'Keep the streak growing.':'Listen to the current row, then try again.'}</p>`;
+    G.endReason=reason;
+    const review=renderResults(reason);
     review.forEach(id=>exposeReading(id,'results-review',true));L.flush();
     dispose();closeDialogs();$('results').showModal();$('answer').disabled=true;$('submitBtn').disabled=true;enableSetup(true);$('answer').blur();$('againBtn').focus({preventScroll:true});$('results').querySelector('.dialog-panel').scrollTop=0;$('results').querySelector('.result-content').scrollTop=0;
   }
   function keyboard(){
     $('keyboard').classList.toggle('hidden',!keyboardOpen);$('keyboardBtn').setAttribute('aria-expanded',keyboardOpen);
-    $('keyboardBtn').setAttribute('aria-label',keyboardOpen?'Use the device keyboard':'Show the sound pad');
+    $('keyboardBtn').setAttribute('aria-label',keyboardOpen?tr('Use the device keyboard'):tr('Show the sound pad'));
     $('keyboardBtn').querySelector('use')?.setAttribute('href',keyboardOpen?'#icon-keyboard':'#icon-pad');
     document.body.dataset.keyboard=String(keyboardOpen);document.body.classList.toggle('has-keyboard',keyboardOpen);
     $('answer').inputMode=mobile()&&keyboardOpen?'none':'text';
     if(keyboardOpen&&keyboardSignature!=='sound-pad'){
       // Built once: both stages keep fixed positions and never depend on the falling kana.
       keyboardSignature='sound-pad';
-      const face=([,name,main,alt])=>main?`<span class="pad-main">${main}</span><span class="pad-alt">${alt}</span>`:name.length>1?`<span class="pad-word">${name}</span>`:`<span class="pad-main">${name}</span>`;
-      const families=PAD_FAMILIES.map(f=>`<button type="button" data-family="${f[0]}" aria-label="${f[1]} family">${face(f)}</button>`).join('');
+      const face=([,name,main,alt])=>main?`<span class="pad-main">${main}</span><span class="pad-alt">${alt}</span>`:name.length>1?`<span class="pad-word">${tr(name)}</span>`:`<span class="pad-main">${name}</span>`;
+      const families=PAD_FAMILIES.map(f=>`<button type="button" data-family="${f[0]}" aria-label="${tr('{0} family',tr(f[1]))}">${face(f)}</button>`).join('');
       const slots=PAD_SLOTS.map(slot=>`<button type="button" data-slot="${slot}" class="${slot==='n'?'final-n':slot.length>1?'yoon':'vowel'}" disabled aria-hidden="true"></button>`).join('');
-      $('keyboard').innerHTML=`<div class="pad-families" role="group" aria-label="Sound families">${families}</div><div class="pad-sounds" role="group" aria-label="Sounds in the chosen family">${slots}<button type="button" class="pad-back" data-pad="back" aria-label="Back to the sound families">‹ Back</button></div>`;
+      $('keyboard').innerHTML=`<div class="pad-families" role="group" aria-label="${tr('Sound families')}">${families}</div><div class="pad-sounds" role="group" aria-label="${tr('Sounds in the chosen family')}">${slots}<button type="button" class="pad-back" data-pad="back" aria-label="${tr('Back to the sound families')}">${tr('‹ Back')}</button></div>`;
     }
     renderPad();
   }
   function renderPadPrompt(){
     const label=PAD_FAMILIES.find(f=>f[0]===padFamily)?.[1];
-    $('answer').placeholder=!keyboardOpen?'Type the sound here…':label?label+' → choose the sound':'Family → sound · any drop';
+    $('answer').placeholder=!keyboardOpen?tr('Type the sound here…'):label?tr(label)+' → '+tr('choose the sound'):tr('Family → sound · any drop');
   }
   function renderPad(){
     renderPadPrompt();
@@ -747,22 +766,22 @@
     const cells=padCells[padFamily]||{};
     pad.querySelectorAll('[data-slot]').forEach(b=>{const cell=cells[b.dataset.slot];textIfChanged(b,cell?cell.reading:'');b.disabled=!cell;b.setAttribute('aria-hidden',String(!cell));});
   }
-  function renderEffects(){document.body.classList.toggle('reduce-effects',!!gd.reducedEffects);$('effectsBtn').setAttribute('aria-pressed',!!gd.reducedEffects);$('effectsBtn').textContent='Reduced effects: '+(gd.reducedEffects?'On':'Off');}
+  function renderEffects(){document.body.classList.toggle('reduce-effects',!!gd.reducedEffects);$('effectsBtn').setAttribute('aria-pressed',!!gd.reducedEffects);$('effectsBtn').textContent=tr('Reduced effects: {0}',gd.reducedEffects?tr('On'):tr('Off'));}
   $('startBtn').onclick=$('againBtn').onclick=start;
   $('backBtn').onclick=showMenu;
   $('mode').onchange=()=>{if(running())return;const selected=$('mode').value;if(modeAvailable(selected))cfg.mode=selected;renderMenu();};
   document.querySelectorAll('[data-script]').forEach(b=>b.onclick=()=>{mapScript=b.dataset.script;document.querySelectorAll('[data-script]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',x===b);});renderMenu();if($('progressDialog').open)exposeReference();else if(!$('welcome').classList.contains('hidden'))exposeLesson();});
-  const listen=async e=>{const b=e.target.closest('[data-kana]');if(b){const k=D.kana.find(k=>k.char===b.dataset.kana);if(!k)return;if(running())pause(true,false);exposeReading(k.id,'reference-audio');if(!await A.play(b.dataset.kana)&&A.enabled)flash('Audio is unavailable. The lesson reading is shown on the tile.',true);}};
+  const listen=async e=>{const b=e.target.closest('[data-kana]');if(b){const k=D.kana.find(k=>k.char===b.dataset.kana);if(!k)return;if(running())pause(true,false);exposeReading(k.id,'reference-audio');if(!await A.play(b.dataset.kana)&&A.enabled)flash(()=>tr('Audio is unavailable. The lesson reading is shown on the tile.'),true);}};
   $('lesson').onclick=$('masteryMap').onclick=$('resultReview').onclick=listen;
   $('listenBtn').onclick=async()=>{const t=lowest();if(t){pause(true);const reading=symbol(t.id)+' = '+readingLabel(t.id);$('pauseHint').textContent=reading;exposeReading(t.id,'target-help');await A.play(symbol(t.id));}};
   let soundUnavailable=false;
   function renderSound(){
     const enabled=A.enabled,b=$('soundBtn'),settings=$('settingsSoundBtn');
     b.querySelector('use').setAttribute('href',enabled?'#icon-sound':'#icon-muted');
-    b.querySelector('.control-label').textContent=soundUnavailable?'Sound unavailable':enabled?'Sound on':'Sound off';
-    b.setAttribute('aria-pressed',enabled);b.setAttribute('aria-label',soundUnavailable?'Sound unavailable':enabled?'Mute sound':'Enable sound');b.title=soundUnavailable?'Sound unavailable':enabled?'Mute sound':'Enable sound';b.disabled=soundUnavailable;
-    settings.setAttribute('aria-pressed',enabled);settings.setAttribute('aria-label',soundUnavailable?'Sound unavailable':enabled?'Mute pronunciation, music and effects':'Enable pronunciation, music and effects');settings.disabled=soundUnavailable;
-    textIfChanged($('settingsSoundState'),soundUnavailable?'Unavailable':enabled?'On':'Off');
+    b.querySelector('.control-label').textContent=soundUnavailable?tr('Sound unavailable'):enabled?tr('Sound on'):tr('Sound off');
+    b.setAttribute('aria-pressed',enabled);b.setAttribute('aria-label',soundUnavailable?tr('Sound unavailable'):enabled?tr('Mute sound'):tr('Enable sound'));b.title=soundUnavailable?tr('Sound unavailable'):enabled?tr('Mute sound'):tr('Enable sound');b.disabled=soundUnavailable;
+    settings.setAttribute('aria-pressed',enabled);settings.setAttribute('aria-label',soundUnavailable?tr('Sound unavailable'):enabled?tr('Mute pronunciation, music and effects'):tr('Enable pronunciation, music and effects'));settings.disabled=soundUnavailable;
+    textIfChanged($('settingsSoundState'),soundUnavailable?tr('Unavailable'):enabled?tr('On'):tr('Off'));
   }
   function toggleSound(){A.enabled=!A.enabled;gd.sound=A.enabled;L.flush();renderSound();music();if(A.enabled)sfx('menu');}
   $('soundBtn').onclick=$('settingsSoundBtn').onclick=toggleSound;
@@ -794,7 +813,7 @@
   $('settingsBtn').onclick=$('pauseSettingsBtn').onclick=()=>openPanel('settingsDialog');
   $('closeSettings').onclick=$('saveSettings').onclick=()=>closePanel('settingsDialog');
   $('helpBtn').onclick=$('pauseHelpBtn').onclick=()=>openPanel('helpDialog');$('closeHelp').onclick=()=>closePanel('helpDialog');
-  $('resetBtn').onclick=()=>{if(!confirm('Reset all learning progress on this device?'))return;dispose();L.reset();gd=L.gameData(GAME);gd.rows={hiragana:1,katakana:1};gd.katakanaUnlocked=false;gd.best={};gd.accuracy={};novelty=N.create(gd);katakanaNovelty=createKatakanaNovelty();cfg.mode='hira';cfg.noveltyPace=N.profile(novelty).id;L.flush();$('answer').disabled=true;$('submitBtn').disabled=true;showMenu();};
+  $('resetBtn').onclick=()=>{if(!confirm(tr('Reset all learning progress on this device?')))return;dispose();L.reset();gd=L.gameData(GAME);gd.rows={hiragana:1,katakana:1};gd.katakanaUnlocked=false;gd.best={};gd.accuracy={};novelty=N.create(gd);katakanaNovelty=createKatakanaNovelty();cfg.mode='hira';cfg.noveltyPace=N.profile(novelty).id;L.flush();$('answer').disabled=true;$('submitBtn').disabled=true;showMenu();};
   $('exportBtn').onclick=()=>{const blob=new Blob([L.export()],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kana-rain-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   $('importBackupBtn').onclick=()=>$('exportBtn').onclick();
   $('importBtn').onclick=()=>{if(running()||importBusy())return;clearImportPreview();$('importFile').click();};
@@ -831,18 +850,42 @@
   new ResizeObserver(()=>document.documentElement.style.setProperty('--dock-height',$('answerDock').getBoundingClientRect().height+'px')).observe($('answerDock'));
   renderMenu();renderSound();exposeLesson();
   prepareFeedbackImages();
-  let storageWarning=false;
-  L.subscribePersistence?.(s=>{
-    $('saveStatus').textContent=s.state==='saving'?'Saving progress…':s.state==='unsaved'?'Progress is only in memory':s.state==='saved'||s.state==='restored'?'Progress saved on this device':s.state==='checking'?'Checking saved progress…':'Ready to save progress';
+  let storageWarning=false, persistence, offlineMessage='Preparing your offline garden…';
+  function renderPersistence(s){
+    persistence=s;
+    $('saveStatus').textContent=s.state==='saving'?tr('Saving progress…'):s.state==='unsaved'?tr('Progress is only in memory'):s.state==='saved'||s.state==='restored'?tr('Progress saved on this device'):s.state==='checking'?tr('Checking saved progress…'):tr('Ready to save progress');
     if(s.state==='unsaved')storageWarning=true;else if(s.saved)storageWarning=false;
     $('storageNotice').classList.toggle('hidden',!storageWarning);
-    if(storageWarning){$('storageNotice').innerHTML='<span>Device storage is unavailable. Keep playing, and export your progress before leaving.</span> <button type="button" id="storageExportBtn">Export progress</button>';const b=$('storageExportBtn');if(b)b.onclick=()=>$('exportBtn').onclick();}
-  });
+    if(storageWarning){$('storageNotice').innerHTML='<span>'+tr('Device storage is unavailable. Keep playing, and export your progress before leaving.')+'</span> <button type="button" id="storageExportBtn">'+tr('Export progress')+'</button>';const b=$('storageExportBtn');if(b)b.onclick=()=>$('exportBtn').onclick();}
+  }
+  L.subscribePersistence?.(renderPersistence);
+  function offlineStatus(text){
+    offlineMessage=text;
+    $('offlineStatus').textContent=tr(text);
+  }
   A.ready.then(()=>{soundUnavailable=!A.available;renderSound();});
   if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
-    $('offlineStatus').textContent='Your garden is ready offline.';
-  }).catch(()=>$('offlineStatus').textContent='Offline setup unavailable in this browser.');}
-  else $('offlineStatus').textContent='Offline setup is unavailable in this browser.';
+    offlineStatus('Your garden is ready offline.');
+  }).catch(()=>offlineStatus('Offline setup unavailable in this browser.'));}
+  else offlineStatus('Offline setup is unavailable in this browser.');
+  window.addEventListener('nihongo-language-change',()=>{
+    renderMenu();
+    renderSound();
+    panelLabels();
+    renderImportAvailability();
+    renderFeedback();
+    if(persistence)renderPersistence(persistence);
+    offlineStatus(offlineMessage);
+    // Refresh the existing controls without starting a run, resuming or regrading.
+    keyboardSignature='';
+    keyboard();
+    if(running()){
+      renderGameLabel();
+      hud();
+      renderGuidance();
+      if(G.countingDown)$('countdownTitle').textContent=tr(G.countdownTitle);
+    }else if(G?.endReason&&$('results').open)renderResults(G.endReason);
+  });
   // Public module boundary for the future minigame shell and meaningful integration tests.
   window.KanaRain={id:GAME,capabilities:{facets:[FACET],itemTypes:['kana'],input:['typing','sound-composer'],timed:true,playStyles:['arcade']},generateRound,render,score,dispose,start,pause,end,candidates,accepted,padPath:id=>{const c=padPath(id);return c&&{family:c.family,slot:c.slot,reading:c.reading};},get lifecycle(){return Object.freeze({session:G?.phase||'idle',panel:document.querySelector('dialog[open]')?.id||null,import:importFlow.phase});},get state(){return G;},get settings(){return {...cfg};},get gameData(){return gd;}};
 })();

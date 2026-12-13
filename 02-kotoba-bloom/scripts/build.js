@@ -15,7 +15,7 @@ function publicFiles(folder) {
 }
 
 const files = [
-  'index.html', 'style.css', 'LICENSE.txt',
+  'index.html', 'privacy.html', 'style.css', 'LICENSE.txt',
   ...notices.filter(file => existsSync(join(root, file))),
   ...publicFiles('src'), ...publicFiles('assets')
 ];
