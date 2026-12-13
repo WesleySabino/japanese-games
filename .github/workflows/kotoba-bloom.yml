@@ -1,0 +1,47 @@
+name: Kotoba Bloom CI
+
+on:
+  push:
+    paths:
+      - '02-kotoba-bloom/**'
+      - '.github/workflows/kotoba-bloom.yml'
+  pull_request:
+    paths:
+      - '02-kotoba-bloom/**'
+      - '.github/workflows/kotoba-bloom.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kotoba-bloom-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: 02-kotoba-bloom
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: '11.25.0'
+          package_json_file: 02-kotoba-bloom/package.json
+          run_install: false
+          cache: true
+          cache_dependency_path: 02-kotoba-bloom/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run test:browser
