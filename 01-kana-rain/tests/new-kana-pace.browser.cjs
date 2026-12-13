@@ -76,6 +76,12 @@ async function controlsAndPersistence(){
     checks.push({check:'old preferences normalize to the default without erasing evidence, legacy records, access, samples or cooldown across reload',pace:pace||'missing',pass:true});await page.close();
   }
 }
+async function settingsWithoutSessionSetup(page){
+  const selects=page.locator('#settingsDialog select');
+  assert.deepEqual(await selects.evaluateAll(items=>items.map(item=>item.id)),['language'],'language is the only selector in settings');
+  assert.deepEqual(await selects.locator('option').evaluateAll(items=>items.map(item=>item.value)),['auto','en','es','pt']);
+  assert.equal(await page.locator('#settingsDialog [data-difficulty],#settingsDialog [data-novelty-pace]').count(),0,'settings has no duplicated session setup');
+}
 async function profileRulesAndLocks(){
   for(const mode of ['hira','kata','journey']){
     const page=await context({width:1366,height:768},'bold');await selected(page);await page.locator('#mode').selectOption(mode);await start(page);
@@ -87,7 +93,7 @@ async function profileRulesAndLocks(){
     assert.deepEqual(await page.evaluate(()=>KanaDifficulty.atTime(60)),{speed:.2,fallSeconds:5,gap:2400/Math.sqrt(2)});
     assert.doesNotMatch(await page.locator('#gameLabel').innerText(),/\b(?:easy|normal|hard|difficulty)\b/i);
     await page.locator('#pauseBtn').click();await page.locator('#pauseSettingsBtn').click();assert.equal(await page.evaluate(()=>KanaRain.state.paused),true);
-    assert.equal(await page.locator('#settingsDialog select,#settingsDialog [data-difficulty],#settingsDialog [data-novelty-pace]').count(),0,'settings has no duplicated setup');
+    await settingsWithoutSessionSetup(page);
     await page.locator('#closeSettings').click();await page.locator('#pauseHelpBtn').click();assert.doesNotMatch(await page.locator('#helpDialog').innerText(),/\b(?:easy|normal|hard|difficulty)\b/i);await page.locator('#closeHelp').click();
     await page.locator('#finishBtn').click();await page.locator('#results').waitFor({state:'visible'});
     assert.deepEqual(await page.locator('#resultStats small').allTextContents(),['CORRECT ANSWERS','WRONG ANSWERS','EXPIRED DROPS']);assert.match(await page.locator('#resultDetails').textContent(),/streak/i);assert.doesNotMatch(await page.locator('#results').innerText(),/\b(?:easy|normal|hard|difficulty)\b/i);
@@ -151,7 +157,7 @@ async function responsive(){
     assert.equal(await page.locator('#mode option[value="kata"]').isEnabled(),true,'synthetic fixture includes unlocked Katakana');
     for(const mode of ['hira','kata','journey']){await page.locator('#mode').selectOption(mode);await selected(page);await menuGeometry(page,label+' '+mode);}
     await screenshot(page,'single-default-'+label);await page.locator('#settingsBtn').click();
-    assert.equal(await page.locator('#settingsDialog select,#settingsDialog [data-difficulty],#settingsDialog [data-novelty-pace]').count(),0);
+    await settingsWithoutSessionSetup(page);
     for(const id of ['saveSettings','closeSettings']){await page.locator('#'+id).scrollIntoViewIfNeeded();const rect=await page.locator('#'+id).boundingBox();assert.ok(rect&&rect.y>=-1&&rect.y+rect.height<=height+1,label+' '+id+' reachable');}
     await page.locator('#closeSettings').click();await menuGeometry(page,label+' after closing settings');
     checks.push({check:'welcome has no internal scroll; all three alphabet modes fit, fields are centered, menu texts do not overlap, settings closing controls remain reachable',label,pass:true});await page.close();
