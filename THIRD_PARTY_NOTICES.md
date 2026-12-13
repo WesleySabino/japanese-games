@@ -8,14 +8,24 @@ Keep those separate notices when copying or distributing the affected material.
 | --- | --- |
 | Game source, scripts, tests, and documentation | MIT. |
 | Original Kana Rain artwork and its derived game images | MIT. The AI-generated source artwork and generation prompts are retained in [assets/PROMPTS.md](01-kana-rain/assets/PROMPTS.md). |
-| Pronunciation recordings in `kana-audio-bundle/audio/` | CC0-1.0; see the [audio notice](01-kana-rain/kana-audio-bundle/LICENSE-AUDIO.txt) and [provenance](01-kana-rain/kana-audio-bundle/PROVENANCE.md). |
-| Imported audio-bundle metadata, documentation, and example code | MIT with the existing [Japanese Core contributors' notice](01-kana-rain/kana-audio-bundle/LICENSE-MIT.txt). Retain that copyright notice. |
-| Kana Rain menu composition and synthesized sound | CC0-1.0; see the [music notice](01-kana-rain/music/LICENSE-MUSIC.txt) and [provenance](01-kana-rain/music/PROVENANCE.md). The synthesizer source `src/music.js` is MIT. |
-| Development dependencies and their bundled components | Their respective licenses apply. Consult the packages' notices and the pinned lockfile. Development packages are not included in the static game build. |
+| Kana Rain pronunciation recordings in `01-kana-rain/kana-audio-bundle/audio/` | CC0-1.0. See the [audio notice](01-kana-rain/kana-audio-bundle/LICENSE-AUDIO.txt) and [provenance](01-kana-rain/kana-audio-bundle/PROVENANCE.md). |
+| Kana Rain imported audio-bundle metadata, documentation, and example code | MIT with the existing [Japanese Core contributors' notice](01-kana-rain/kana-audio-bundle/LICENSE-MIT.txt). Retain that copyright notice. |
+| Kana Rain menu composition and synthesized sound | CC0-1.0. See the [music notice](01-kana-rain/music/LICENSE-MUSIC.txt) and [provenance](01-kana-rain/music/PROVENANCE.md). The synthesizer source `src/music.js` is MIT. |
+| Kotoba Bloom gardens, spirit, tiles and word illustrations | MIT. The [artwork notes](02-kotoba-bloom/ART.md) and [word illustration notes](02-kotoba-bloom/WORDS.md) document the AI-generated art, prompts, original graphics and reuse of the Kana Rain spirit. |
+| Kotoba Bloom pronunciation clips in `02-kotoba-bloom/assets/voice/` | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Keep the [Mei voice credit and rendering notes](02-kotoba-bloom/VOICE.md) with the audio. |
+| Kotoba Bloom web fonts | SIL Open Font License 1.1. Keep the notices for [Fraunces](02-kotoba-bloom/assets/fonts/fraunces.txt), [Nunito](02-kotoba-bloom/assets/fonts/nunito.txt) and [Zen Maru Gothic](02-kotoba-bloom/assets/fonts/zen-maru-gothic.txt). |
+| Development dependencies and their bundled components | Their respective licenses apply. Consult the packages' notices and each game's pinned lockfile. Both static builds exclude development packages. |
 
-The audio generator's models, voice packs, and runtime are not distributed with
-the game. Their upstream license information remains in the audio provenance
-and manifests; the recordings' CC0 notice is preserved separately.
+Kana Rain excludes the audio generator's models, voice packs and runtime.
+The audio provenance and manifests retain their upstream license information.
+The recordings have a separate CC0 notice.
+
+Kotoba Bloom's 16 Japanese words were synthesized locally using Open JTalk
+and HTS Voice “Mei” from the MMDAgent Project Team. Copyright © 2009–2013
+Nagoya Institute of Technology, Department of Computer Science. The clips
+include speed and pitch adjustments, silence trimming, level balancing and
+MP3 encoding. The game distributes the clips without the synthesizer, voice
+model or dictionary.
 
 Future games inherit the repository's MIT terms for original contributions.
 Document any separately licensed material alongside that game's assets and add

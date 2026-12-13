@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#214638">
+  <meta name="description" content="Learn Japanese words by changing one hiragana tile at a time in a garden through four seasons. A free, untimed puzzle game with pronunciation and picture hints.">
+  <title>Kotoba Bloom · Japanese Games</title>
+  <link rel="icon" href="assets/bloom.svg">
+  <link rel="preload" href="assets/shallows.webp" as="image">
+  <link rel="preload" href="assets/fonts/zen.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 3 2 4v15c3-1 7 0 10 2 3-2 7-3 10-2V4c-3-1-7 0-10 2Zm0 0v15"/><path d="M5 8q2 0 4 1m-4 3q2 0 4 1m6-4q2-1 4-1m-4 5q2-1 4-1"/></symbol>
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M3 15V9h4l5-4v14l-5-4ZM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="mute" viewBox="0 0 24 24"><path d="M3 15V9h4l5-4v14l-5-4ZM16 10l5 5m-5 0 5-5"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><path d="m10 2-.6 2.2-2 .9L5.3 4l-2 3.5 1.7 1.7-.3 2.2L2.5 13l1.1 3.5 2.6.2 1.4 1.7-.2 2.2 3.7 1.1 1.4-1.9 2.1-.4 2 1.1 2.8-2.6-1-2.2 1.1-2 2.2-.7V9.4l-2.5-.7-.9-1.9.7-2-3.4-2-1.8 1.5-1.9-.4L10 2Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+  <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17v-1.5C9 14 5.5 13 5.5 8.7a6.5 6.5 0 0 1 13 0c0 4.3-3.5 5.3-3.5 6.8V17Zm1 3h4m-3 2h2M12 17v-6M9.5 9l2.5 2 2.5-2"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="touch" viewBox="0 0 24 24"><path d="M9 14V5a1.6 1.6 0 1 1 3.2 0v6-1a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 1 1 3.2 1v2q0 5-3.8 7H11c-2-1-8-8-6-9.5Q6 11 9 14ZM4 7V6m2-4-1-1M16 4l1-1"/></symbol>
+  <symbol id="leaf" viewBox="0 0 24 24"><path d="M3 21q4-8 12-11M6 17C1 5 16 7 21 3c.5 15-9 18-15 14Z"/></symbol>
+</svg>
+<main id="garden">
+  <div class="scenery" aria-hidden="true">
+    <img id="landscape" class="landscape" src="assets/shallows.webp" alt="">
+    <div id="light"></div><div id="weather"></div><div id="visitors"></div>
+  </div>
+
+  <header>
+    <h1><img src="assets/bloom.svg" alt="">Kotoba Bloom</h1>
+    <nav aria-label="Game controls">
+      <button class="paper" id="wordbook" title="Wordbook" aria-label="Wordbook"><svg><use href="#book"/></svg><span>Wordbook</span></button>
+      <button class="paper circle" id="volume" aria-label="Mute sound"><svg><use href="#sound"/></svg></button>
+      <button class="paper circle" id="settings" aria-label="Settings and help" title="Settings and help"><svg><use href="#gear"/></svg></button>
+    </nav>
+  </header>
+
+  <section class="request" aria-label="Goal">
+    <button id="journey" title="Choose a puzzle"><span id="season"></span><span id="counter"></span><svg><use href="#down"/></svg></button>
+    <div class="thought">
+      <img id="picture" alt="">
+      <div class="wish"><h2 id="goal"></h2>
+        <div class="reading"><span id="target" lang="ja"></span><button class="pronounce" id="listenGoal"><svg><use href="#sound"/></svg></button></div>
+      </div>
+    </div>
+  </section>
+
+  <button type="button" id="actor"></button>
+  <div id="sparks" aria-hidden="true"></div>
+
+  <div id="board">
+    <button class="pronounce" id="source"><span></span><svg><use href="#sound"/></svg></button>
+    <div id="slots" role="group" aria-label="Current word"></div>
+    <p id="message" role="status" aria-live="polite"></p>
+    <div id="rack">
+      <div id="tray" role="group" aria-label="Replacement tiles"></div>
+      <button id="hint" class="paper" title="Hint"><svg><use href="#bulb"/></svg>Hint</button>
+    </div>
+    <button id="nextPuzzle" class="primary" hidden><span>Continue</span><svg><use href="#next"/></svg></button>
+  </div>
+  <div class="sr" aria-live="polite" id="announce"></div>
+  <div id="notice" role="alert" hidden></div>
+</main>
+<dialog id="panel" aria-labelledby="heading">
+  <div class="pages">
+    <button class="circle close" aria-label="Close"><svg><use href="#close"/></svg></button>
+    <h2 id="heading"></h2>
+    <div id="content"></div>
+  </div>
+</dialog>
+<noscript>Please enable JavaScript to play Kotoba Bloom.</noscript>
+</body>
+</html>
