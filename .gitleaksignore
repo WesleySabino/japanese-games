@@ -1,0 +1,3 @@
+# The public localStorage name "midnight-yatai.v1" and its save migration test.
+ddc9693db4181f25aa0b949e0fab65137e20d264:03-midnight-yatai/src/stall.js:generic-api-key:27
+ddc9693db4181f25aa0b949e0fab65137e20d264:03-midnight-yatai/tests/stall.test.mjs:generic-api-key:295
