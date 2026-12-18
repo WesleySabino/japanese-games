@@ -1,6 +1,6 @@
 # Midnight Yatai
 
-[Play Midnight Yatai](https://wesleysabino.github.io/midnight-yatai-pages/) · [Nihongo Grove](https://nihongogrove.top/)
+[Play Midnight Yatai](https://midnight-yatai.nihongogrove.top/) · [Nihongo Grove](https://nihongogrove.top/)
 
 Serve supper beside the canal with Shizuku (しずく), the little rain spirit.
 Guests order in Japanese. On your first shift a tanuki asks for tea, a fox

@@ -24,14 +24,14 @@ The [Nihongo Grove portal](https://nihongogrove.top/) and the games use
 the primary browser language for English, Spanish and Portuguese. Other
 languages default to English. Choose a language in the portal header or
 in each game's settings. The Device option follows the browser again.
-Sites on `nihongogrove.top` share a language preference. The GitHub Pages
-edition of Midnight Yatai saves its language separately.
+The portal and all three games share this language preference across
+`nihongogrove.top`.
 
 | Game | Description | Source | Play |
 |---|---|---|---|
 | Kana Rain | Read falling kana in short arcade sessions and review mistakes. | [01-kana-rain](01-kana-rain/README.md) | [Play online](https://kana-rain.nihongogrove.top/) · [How to play](https://kana-rain.nihongogrove.top/about.html) |
 | Kotoba Bloom | Learn 16 words in 32 untimed garden puzzles across four seasons. | [02-kotoba-bloom](02-kotoba-bloom/README.md) | [Play online](https://kotoba-bloom.nihongogrove.top/) |
-| Midnight Yatai | Serve Japanese food orders, practice quantities and decorate a night stall. | [03-midnight-yatai](03-midnight-yatai/README.md) | [Play online](https://wesleysabino.github.io/midnight-yatai-pages/) |
+| Midnight Yatai | Serve Japanese food orders, practice quantities and decorate a night stall. | [03-midnight-yatai](03-midnight-yatai/README.md) | [Play online](https://midnight-yatai.nihongogrove.top/) |
 
 All three games support keyboard and touch controls and include pronunciation
 audio. The release builds work offline after the first download. Progress
