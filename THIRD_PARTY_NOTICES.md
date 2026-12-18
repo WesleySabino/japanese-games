@@ -14,7 +14,10 @@ Keep those separate notices when copying or distributing the affected material.
 | Kotoba Bloom gardens, spirit, tiles and word illustrations | MIT. The [artwork notes](02-kotoba-bloom/ART.md) and [word illustration notes](02-kotoba-bloom/WORDS.md) document the AI-generated art, prompts, original graphics and reuse of the Kana Rain spirit. |
 | Kotoba Bloom pronunciation clips in `02-kotoba-bloom/assets/voice/` | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Keep the [Mei voice credit and rendering notes](02-kotoba-bloom/VOICE.md) with the audio. |
 | Kotoba Bloom web fonts | SIL Open Font License 1.1. Keep the notices for [Fraunces](02-kotoba-bloom/assets/fonts/fraunces.txt), [Nunito](02-kotoba-bloom/assets/fonts/nunito.txt) and [Zen Maru Gothic](02-kotoba-bloom/assets/fonts/zen-maru-gothic.txt). |
-| Development dependencies and their bundled components | Their respective licenses apply. Consult the packages' notices and each game's pinned lockfile. Both static builds exclude development packages. |
+| Midnight Yatai artwork and music | Original illustrations and score. See [art and audio notes](03-midnight-yatai/ART.md). Optional Aoba files remain local. |
+| Midnight Yatai Japanese voice clips | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Keep the [Mei voice credit](03-midnight-yatai/VOICE.md) with the audio. |
+| Midnight Yatai web fonts | SIL Open Font License 1.1. Keep the notices for [Fraunces](03-midnight-yatai/assets/fonts/fraunces.txt), [Nunito](03-midnight-yatai/assets/fonts/nunito.txt) and [Zen Maru Gothic](03-midnight-yatai/assets/fonts/zen-maru-gothic.txt). |
+| Development dependencies and their bundled components | Their respective licenses apply. Consult the packages' notices and each game's pinned lockfile. All static builds exclude development packages. |
 
 Kana Rain excludes the audio generator's models, voice packs and runtime.
 The audio provenance and manifests retain their upstream license information.

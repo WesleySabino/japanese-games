@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#191936">
+  <meta name="description" content="Practice Japanese listening with Shizuku. Take orders, count servings and decorate a lantern-lit food stall over six nights.">
+  <title>Midnight Yatai · Japanese Games</title>
+  <link rel="icon" href="assets/shizuku/paddle.webp">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./assets/nihongo-language.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="listen" viewBox="0 0 24 24"><path d="M4 6.3a1 1 0 0 1 1.55-.84L14 11.16a1 1 0 0 1 0 1.68l-8.45 5.7A1 1 0 0 1 4 17.7Z" fill="currentColor" stroke="none"/><path d="M16 8.5q3.2 3.5 0 7M19.4 5.5q5.1 6.5 0 13"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M2 9h4l5-5v16l-5-5H2Z" fill="currentColor"/><path d="M15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+  <symbol id="silent" viewBox="0 0 24 24"><path d="M2 9h4l5-5v16l-5-5H2Z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><path d="m10 2-.6 2-2.8 1.6-2.1-.4-2 3.6 1.6 1.7v3L2.5 15l2 3.8 2.3-.4L9.4 20l.6 2h4l.7-2 2.5-1.6 2.3.4 2-3.8-1.6-1.5v-3l1.6-1.7-2-3.6-2.1.4L14.6 4 14 2Z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+  <symbol id="moon" viewBox="0 0 48 48"><path d="M34 35A19 19 0 0 1 14 5a20 20 0 1 0 23 29Z" fill="currentColor" stroke="none"/><path fill="currentColor" stroke="none" d="m28 4 2.5 8 7.5 2-7.5 2.5-2.5 8-2.7-8-7-2.5 7-2Zm12 15 1.5 5 4.5 1.5-4.5 1.5-1.5 5-1.6-5-4.5-1.5 4.5-1.5Z"/></symbol>
+  <symbol id="bulb" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zm1 4h4m-4-11 2 2 2-2m-2 2v5"/></symbol>
+  <symbol id="undo-mark" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M4 9h10c9 0 9 12 0 12h-3"/></symbol>
+  <symbol id="go" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="cloche" viewBox="0 0 24 24"><path d="M1.5 18h21M3 15a9 9 0 0 1 18 0ZM12 6V3m-1 0h2M5 21h14"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="shop" viewBox="0 0 24 24"><path d="M3 11v10h18V11M5 3h14l3 6a3 3 0 0 1-5 2 3 3 0 0 1-5 0 3 3 0 0 1-5 0 3 3 0 0 1-5-2ZM9 21v-6h6v6"/></symbol>
+</svg>
+<main id="game">
+  <div class="world" aria-hidden="true">
+    <div class="view"></div><div class="board"></div><div class="light"></div>
+    <div id="petals"></div>
+    <div id="festival" hidden></div>
+    <img class="extra" id="lantern" src="assets/art/lantern.webp" alt="" hidden>
+    <img class="extra" id="teapot" src="assets/art/teapot.webp" alt="" hidden>
+    <img class="extra" id="lucky" src="assets/art/lucky.webp" alt="" hidden>
+  </div>
+  <header>
+    <h1 class="sr">Midnight Yatai</h1>
+    <button id="progress" aria-haspopup="dialog" class="pill" aria-label="Night progress"><svg><use href="#moon"/></svg><span id="night"></span><span class="stitches"></span><span id="guestCount"></span></button>
+    <nav aria-label="Stall controls">
+      <button class="round" id="volume"></button>
+      <button class="round" id="stall" aria-haspopup="dialog" aria-label="Stall menu" title="Stall menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </nav>
+  </header>
+  <section id="order" aria-label="Customer order">
+    <div id="guest"><img id="animal" alt=""></div>
+    <div class="ticket">
+      <div id="speech">
+        <div id="line"><p lang="ja" id="request"></p>
+          <button id="replay" aria-label="Hear order" title="Hear order" aria-keyshortcuts="Space"><svg><use href="#listen"/></svg></button>
+        </div>
+        <p id="translation" hidden></p>
+      </div>
+      <div class="tips">
+        <button id="hint" hidden class="pill" aria-keyshortcuts="H"><svg><use href="#bulb"/></svg><span>Hint</span></button>
+        <button id="showText" class="pill" hidden>Show text</button>
+      </div>
+    </div>
+    <button id="aoba" aria-keyshortcuts="H" aria-label="Ask Aoba" hidden>
+      <img alt="Aoba">
+      <span class="hostName" translate="no" hidden>Aoba</span>
+      <span class="staffLabel"><svg><use href="#bulb"/></svg><span id="ask">Hint</span></span>
+    </button>
+    <button id="shizuku" aria-haspopup="dialog" aria-label="Shizuku’s phrasebook">
+      <img alt="Shizuku">
+      <span class="hostName" translate="no" hidden>Shizuku</span>
+      <span class="staffLabel"><svg><use href="#book"/></svg></span>
+    </button>
+    <div id="reward" hidden><img src="assets/art/coin.webp" alt="">+8</div>
+  </section>
+  <section id="counter" aria-label="Counter">
+    <div id="menu" role="group" aria-label="Add a dish"></div>
+    <div id="service">
+      <div id="tray" role="group" aria-label="Your tray"></div>
+      <div id="actions">
+        <button id="undo" aria-keyshortcuts="Backspace" class="action" disabled><svg><use href="#undo-mark"/></svg><span>Undo</span></button>
+        <button id="serve" class="action primary" disabled><svg><use href="#cloche"/></svg>Serve</button>
+        <button id="next" class="action primary" hidden><span></span><svg><use href="#go"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <div id="announce" class="sr" role="status"></div>
+  <div id="toast" role="status" hidden></div>
+</main>
+<dialog id="dialog" aria-labelledby="heading">
+  <div class="panel">
+    <div class="bar">
+      <button id="back" aria-label="Back" hidden><svg><use href="#go"/></svg></button>
+      <h2 id="heading"></h2>
+      <button class="round" id="close" aria-label="Close"><svg><use href="#x"/></svg></button>
+    </div>
+    <div id="content"></div>
+    <section id="preferences" hidden>
+      <div class="rows">
+        <label>Language<select data-language></select></label>
+        <label>Sound<input type="checkbox" id="sound"></label>
+        <label>Music<input type="checkbox" id="music"></label>
+        <label>Reduce motion<input type="checkbox" id="calm"></label>
+        <label>Always translate dishes<input type="checkbox" id="translations"></label>
+        <label>Listen first<input type="checkbox" id="listening"></label>
+      </div>
+      <p>Listen first hides the written order until you ask for it. Muting sound always shows the text.</p>
+      <h3>How to play</h3>
+      <p id="hosts" hidden>Tap Aoba for a clue. Tap again for the answer. Shizuku opens the phrasebook.</p>
+      <p id="soloHost" hidden>Tap Hint for a clue and Show answer for the full order. Shizuku opens the phrasebook.</p>
+      <p>Tap a dish once per serving, then serve the tray. Tap a plated dish to take it back. Hints and retries are free.</p>
+      <p>Use 1–4 or the arrow keys and Enter to add food. Backspace undoes. Space replays the order. H gives a hint. Enter serves when the counter has focus.</p>
+      <button class="plain" id="later">Let this guest come back later</button>
+      <details>
+        <summary>Credits</summary>
+        <p>Two Seats Left · Original score. Artwork made with OpenAI. Japanese speech synthesized with Open JTalk and HTS Voice “Mei” (CC BY 3.0) by the MMDAgent Project Team.</p>
+        <div class="links"><a href="VOICE.md" target="_blank" rel="noopener">Voice credits</a> · <a href="ART.md" target="_blank" rel="noopener">Art and fonts</a> · <a href="LICENSE.txt" target="_blank" rel="noopener">License</a></div>
+      </details>
+    </section>
+  </div>
+</dialog>
+<noscript>Midnight Yatai requires JavaScript.</noscript>
+<script type="module" src="./src/app.js"></script>
+</body>
+</html>

@@ -1,10 +1,14 @@
 # Japanese Games
 
-**Two open-source browser games for learning Japanese.**
+**Three open-source browser games for learning Japanese.**
 
 Practice reading hiragana and katakana in **Kana Rain**. Then change one
 hiragana tile at a time in **Kotoba Bloom** to turn かさ (umbrella) into
-かめ (turtle), then あめ (rain).
+かめ (turtle), then あめ (rain). In **Midnight Yatai**, listen to a guest’s
+order and serve supper by the canal.
+
+Meet **Shizuku (しずく)**, the little rain spirit with two leaves. He visits
+the garden in the first two games and works the counter in the third.
 
 We welcome contributions in code, testing, Japanese content, documentation,
 accessibility, artwork, and ideas for future games.
@@ -16,20 +20,22 @@ instructions](SECURITY.md) instead of a public issue.
 
 ## Games
 
-The [Nihongo Grove portal](https://nihongogrove.top/) and both games use
+The [Nihongo Grove portal](https://nihongogrove.top/) and the games use
 the primary browser language for English, Spanish and Portuguese. Other
 languages default to English. Choose a language in the portal header or
-in either game's settings. The Device option follows the browser again.
-The shared language preference is independent of optional analytics.
+in each game's settings. The Device option follows the browser again.
+Sites on `nihongogrove.top` share a language preference. The GitHub Pages
+edition of Midnight Yatai saves its language separately.
 
 | Game | Description | Source | Play |
 |---|---|---|---|
 | Kana Rain | Read falling kana in short arcade sessions and review mistakes. | [01-kana-rain](01-kana-rain/README.md) | [Play online](https://kana-rain.nihongogrove.top/) · [How to play](https://kana-rain.nihongogrove.top/about.html) |
 | Kotoba Bloom | Learn 16 words in 32 untimed garden puzzles across four seasons. | [02-kotoba-bloom](02-kotoba-bloom/README.md) | [Play online](https://kotoba-bloom.nihongogrove.top/) |
+| Midnight Yatai | Serve Japanese food orders, practice quantities and decorate a night stall. | [03-midnight-yatai](03-midnight-yatai/README.md) | [Play online](https://wesleysabino.github.io/midnight-yatai-pages/) |
 
-Both games support keyboard and touch controls and include pronunciation
+All three games support keyboard and touch controls and include pronunciation
 audio. The release builds work offline after the first download. Progress
-stays in the browser on the player's device. Neither game requires an account.
+stays in the browser on the player's device. No account is required.
 
 Want to build another Japanese-learning game? See the [new-game contribution
 guide](CONTRIBUTING.md#add-another-game).
@@ -40,8 +46,10 @@ guide](CONTRIBUTING.md#add-another-game).
 |---|---|
 | [01-kana-rain/](01-kana-rain/) | Kana Rain source, tests, assets, public pages and build scripts. |
 | [02-kotoba-bloom/](02-kotoba-bloom/) | Kotoba Bloom source, puzzles, tests, assets and build scripts. |
+| [03-midnight-yatai/](03-midnight-yatai/) | Midnight Yatai source, orders, tests, assets and build scripts. |
 | [Kana Rain CI](.github/workflows/kana-rain.yml) | Runs unit tests, browser tests and the static build. |
 | [Kotoba Bloom CI](.github/workflows/kotoba-bloom.yml) | Runs unit tests, builds the game and tests it in Chromium. |
+| [Midnight Yatai CI](.github/workflows/midnight-yatai.yml) | Checks serving, purchases, saves and offline play. |
 | [GitHub Pages](.github/workflows/pages.yml) | Publishes only Kana Rain from `main`. |
 | `CONTRIBUTING.md` | How to report issues, submit changes, and add future games. |
 | `LICENSE` | MIT license for original project material. |
@@ -58,11 +66,19 @@ commercially. Keep the copyright and license notices.
   notices. Imported audio metadata retains its original MIT copyright notice.
 - **Kotoba Bloom** distributes [word audio synthesized with the Mei voice](02-kotoba-bloom/VOICE.md)
   under CC BY 3.0 and its bundled fonts under the SIL Open Font License 1.1.
+- **Midnight Yatai** uses the same font licenses and [Mei voice attribution](03-midnight-yatai/VOICE.md).
+  Optional local Aoba artwork is excluded from this repository.
 
 Keep the [asset credits and license notices](THIRD_PARTY_NOTICES.md) with
 copies and forks.
 
 ## Documentation
+
+### Midnight Yatai
+
+The [stall guide](03-midnight-yatai/README.md) covers the six nights,
+listening practice, the shop and both offline editions. See the
+[art and music](03-midnight-yatai/ART.md) and [Japanese audio credits](03-midnight-yatai/VOICE.md).
 
 ### Kotoba Bloom
 
@@ -94,19 +110,20 @@ Clone the repository and enter the directory of the game you want to play.
 ```sh
 git clone https://github.com/WesleySabino/japanese-games.git
 cd japanese-games
-cd 02-kotoba-bloom  # or cd 01-kana-rain
+cd 03-midnight-yatai  # or cd 01-kana-rain or 02-kotoba-bloom
 pnpm install --frozen-lockfile
 pnpm start
 ```
 
-Open [Kotoba Bloom on port 4174](http://127.0.0.1:4174/) or
-[Kana Rain on port 4173](http://127.0.0.1:4173/). Both games use static
+Open [Midnight Yatai on port 4176](http://127.0.0.1:4176/),
+[Kotoba Bloom on port 4174](http://127.0.0.1:4174/) or
+[Kana Rain on port 4173](http://127.0.0.1:4173/). All three use static
 HTML, CSS and JavaScript. Each has its own development dependencies and lockfile.
 
 ## Checks and release build
 
 Run these commands in the selected game's directory. Install Chromium before
-the first browser test run. Kotoba Bloom's browser tests use the built game.
+the first browser test run. Kotoba Bloom and Midnight Yatai test the built games in Chromium.
 
 ```sh
 pnpm test
@@ -121,7 +138,16 @@ Each build writes the static release to its own `dist/` directory. In
 
 ## GitHub Pages hosting
 
-Only **Kana Rain** has a public deployment. Its build includes the game,
+Each game has its own Pages site. The workflows for
+[Kotoba Bloom](https://github.com/WesleySabino/kotoba-bloom-pages) and
+[Midnight Yatai](https://github.com/WesleySabino/midnight-yatai-pages)
+run in separate repositories. After merging game changes into `main` here,
+run the corresponding publishing workflow there. Each workflow tests the
+selected game and uploads its own `dist/` directory.
+
+### Kana Rain
+
+The Kana Rain build includes the game,
 art gallery, pronunciation bundle and public information pages. Development
 scripts, tests and local build outputs stay out of the live game.
 

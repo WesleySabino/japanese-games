@@ -1,0 +1,22 @@
+{
+  "name": "midnight-yatai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Serve a night of Japanese orders at a lantern-lit food stall",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "build": "node scripts/build.js",
+    "standalone": "pnpm build && node scripts/standalone.js",
+    "preview": "node scripts/serve.js --dist",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

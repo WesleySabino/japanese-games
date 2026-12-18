@@ -18,6 +18,7 @@ credentials.json
 # Dependencies and generated releases
 node_modules/
 .release/
+/presenters/aoba.zip
 dist/
 
 # Test artifacts, logs, and local learning exports
