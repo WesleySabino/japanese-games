@@ -2,7 +2,7 @@
 
 **Three open-source browser games for learning Japanese.**
 
-Practice reading hiragana and katakana in **Kana Rain**. Then change one
+Practice hiragana and katakana with Shizuku or Aoba in **Kana Rain**. Type a reading or match the spoken kana in Echo Rain. Then change one
 hiragana tile at a time in **Kotoba Bloom** to turn かさ (umbrella) into
 かめ (turtle), then あめ (rain). In **Midnight Yatai**, listen to a guest’s
 order and serve supper by the canal.
@@ -62,12 +62,11 @@ Project code, documentation, and original artwork use the [MIT License](LICENSE)
 You can use, study, modify, fork and redistribute this material, including
 commercially. Keep the copyright and license notices.
 
-- **Kana Rain** pronunciation recordings and menu music retain their CC0-1.0
-  notices. Imported audio metadata retains its original MIT copyright notice.
+- **Kana Rain** bundles two [AI-generated Japanese voices](01-kana-rain/kana-audio-bundle/PROVENANCE.md). The archived Kokoro recordings and menu music retain their CC0-1.0 notices. Imported metadata retains its MIT notice.
 - **Kotoba Bloom** distributes [word audio synthesized with the Mei voice](02-kotoba-bloom/VOICE.md)
   under CC BY 3.0 and its bundled fonts under the SIL Open Font License 1.1.
 - **Midnight Yatai** uses the same font licenses and [Mei voice attribution](03-midnight-yatai/VOICE.md).
-  Optional local Aoba artwork is excluded from this repository.
+  The separate Midnight Yatai presenter artwork stays local.
 
 Keep the [asset credits and license notices](THIRD_PARTY_NOTICES.md) with
 copies and forks.

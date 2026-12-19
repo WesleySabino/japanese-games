@@ -4,6 +4,12 @@ This document explains the learning rationale for the current game. The [README]
 
 ## What the game asks the player to do
 
+**Echo Rain** asks players to hear a sound and recognize one of three
+written forms. A player can succeed by elimination. That result belongs
+only to the listening round. It never enters the reading scheduler,
+first-answer counts, novelty limits or mastery estimates. The reading
+rules below apply to **Enter the Garden** and its review sessions.
+
 Kana Rain practices answering a visible kana with its sound, using romaji typing or the fixed sound pad. Katakana uses its exact Hiragana partner as support. The catalogue and its exclusions are documented in the specification; completing it does not establish general Japanese proficiency, word comprehension, listening ability or full spelling competence.
 
 The pad does not offer answers selected for the current drop. It constructs a reading from fixed sound families and slots. This differs from the retired per-drop Hiragana choices, which could permit elimination without reading the Katakana. Neither input method assesses spoken production. Pronunciation playback is support, not a listening test, because the written prompt remains visible.

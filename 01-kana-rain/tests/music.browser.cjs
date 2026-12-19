@@ -134,9 +134,11 @@ async function measurements() {
     const windowMax = (buffer, seconds, from = 0, to = buffer.length) => {
       const size = Math.round(seconds * buffer.sampleRate), channels = [0, 1].map(c => buffer.getChannelData(Math.min(c, buffer.numberOfChannels - 1)));
       let best = 0;
-      for (let start = from; start + size <= to; start += Math.max(1, size >> 2)) {
+      // Some single vowels are shorter than the measurement window. Zero-pad
+      // their tails while keeping the full 400 ms denominator for comparison.
+      for (let start = from; start <= Math.max(from, to - size); start += Math.max(1, size >> 2)) {
         let energy = 0;
-        for (let i = start; i < start + size; i++) energy += (channels[0][i] ** 2 + channels[1][i] ** 2) / 2;
+        for (let i = start; i < Math.min(to, start + size); i++) energy += (channels[0][i] ** 2 + channels[1][i] ** 2) / 2;
         best = Math.max(best, Math.sqrt(energy / size));
       }
       return best;
@@ -155,9 +157,15 @@ async function measurements() {
       cues[kind] = { peak: peak(buffer), rms75: windowMax(buffer, .075) };
     }
     const decoder = new OfflineAudioContext(2, 48000, 48000), speech = {};
-    for (const name of ['ka', 'shi', 'a']) {
-      const buffer = await decoder.decodeAudioData(await (await fetch('kana-audio-bundle/audio/' + name + '.mp3')).arrayBuffer());
-      speech[name] = windowMax(buffer, .4);
+    const manifest = await (await fetch('kana-audio-bundle/runtime-manifest.json')).json();
+    const readings = [...new Set(Object.values(manifest.byKana))];
+    const clips = readings.concat(readings.map(file => 'aoba/' + file));
+    for (let i = 0; i < clips.length; i += 8) {
+      await Promise.all(clips.slice(i, i + 8).map(async file => {
+        const response = await fetch('kana-audio-bundle/' + file);
+        const buffer = await decoder.decodeAudioData(await response.arrayBuffer());
+        speech[file] = windowMax(buffer, .4);
+      }));
     }
     const { intro, loop } = KanaMusic.timing, rate = 48000, music = await KanaMusic.render(intro + 2 * loop + 1, rate);
     const size = Math.round(.1 * rate), mono = music.getChannelData(0).map((x, i) => (x + music.getChannelData(1)[i]) / 2);
@@ -184,6 +192,7 @@ async function measurements() {
   });
   const db = value => +(20 * Math.log10(value)).toFixed(1);
   const quietestCue = Math.min(...Object.values(result.cues).map(cue => cue.rms75)), lowestPeak = Math.min(...Object.values(result.cues).map(cue => cue.peak));
+  assert.equal(Object.keys(result.speech).length, 208, 'both complete casts decode');
   const softestSpeech = Math.min(...Object.values(result.speech));
   assert.ok(result.music.rms400 > 10 ** (-60 / 20), 'the music is audible: ' + db(result.music.rms400) + ' dBFS');
   assert.ok(result.music.rms400 < softestSpeech / 10, 'the music stays at least 20 dB under every pronunciation');

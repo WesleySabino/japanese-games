@@ -1,8 +1,57 @@
 # Plano para a versão final do Kana Rain
 
-**Estudo: 21 de outubro de 2026. Base: jogo 1.10.1, commit `235d450`. Estado atualizado em 22 de outubro: três quick wins entregues na versão 1.10.2; demais propostas pendentes.**
-
 Este é o plano de trabalho atual. Quando uma proposta for entregue, atualizar seu estado aqui e documentar o comportamento definitivo no [README](README.md), na [especificação](SPECIFICATION.md) e no [changelog](CHANGELOG.md). Os contratos de desenvolvimento e aprendizagem continuam em [DEVELOPMENT](DEVELOPMENT.md) e [LEARNING_DESIGN](LEARNING_DESIGN.md).
+
+## Echo Rain e personagens · 1.15.0
+
+**19 de dezembro de 2026 · Versão de produção.**
+O teste de 18 de dezembro aprovou a dinâmica de um polegar. A nova versão
+recupera o jardim do Kana Rain e mantém a leitura por teclado no desktop.
+
+### Echo Rain no jardim
+
+Aoba ou Shizuku pronuncia um som. Três gotas com kanas do mesmo alfabeto
+descem lado a lado. O jogador toca em qualquer ponto da faixa correspondente.
+O jogo evita leituras ambíguas, repete o som ao errar e traz o kana de volta
+depois de duas outras rodadas. O treino de 45 segundos tem placar próprio
+e não altera o jardim de leitura.
+
+A [aquarela vertical](assets/echo/garden.webp) recupera o musgo, a ponte e
+o reflexo da lanterna no lago. Três reflexos marcam as faixas. Os acertos
+levantam respingos luminosos e as gotas perdidas deixam ondas no lago.
+Os efeitos respeitam a preferência por movimento reduzido.
+
+### Aoba, Shizuku e o elenco
+
+Cada tutor tem poses de espera, fala, comemoração e incentivo. Aoba
+comemora com os punhos fechados. Shizuku salta e joga água para o alto.
+Os gestos não indicam a faixa correta.
+
+Aoba oferece o guarda-chuva e Shizuku se
+estica para pegar chuva. Na partida seguinte, ele encontra o mesmo
+guarda-chuva com a presilha de folhas dela. As duas cenas, as poses e as 208 gravações das duas vozes estão disponíveis offline.
+
+### Menu e primeiro contato
+
+O menu usa um título pintado, ícones de aquarela, molduras de papel e sons
+de gotas, madeira e cordas. O menu permite comparar as vozes pelos
+retratos e confirmar a escolha. Aoba mantém os óculos e a presilha de folha
+e veste um haori verde-azulado bordado com folhas de bordo e ondas.
+
+A primeira contagem de leitura e a primeira visita ao Echo Rain mostram
+exemplos rápidos. Em **Configurações → Tutorial rápido**, os dois exercícios
+podem ser repetidos sem alterar o progresso. Fechar o Echo Rain interrompe
+a fala e a rodada, inclusive após pressionar Esc várias vezes.
+
+**Validação.** Chromium e WebKit em telas simuladas, do celular ao desktop,
+incluindo retrato e paisagem. Ainda falta avaliar em celulares físicos
+o alcance do polegar, a clareza da voz e o ritmo das reações.
+
+## Histórico do plano de outubro de 2026
+
+O estudo de 21 de outubro partiu da versão 1.10.1, commit `235d450`.
+As prioridades e os diagnósticos abaixo refletem a revisão de 22 de outubro.
+O [changelog](CHANGELOG.md) registra as entregas posteriores.
 
 ### Quick wins entregues
 

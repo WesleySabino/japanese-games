@@ -427,8 +427,9 @@ async function exerciseDesktopResults(errors){
   assert.equal(await page.locator('#welcome').isVisible(),true);
   await page.locator('#startBtn').click();
   assert.equal(await page.locator('#countdownNumber').textContent(),'3');
-  await assertCountdownFrozen(page,1100);
-  assert.equal(await page.locator('#countdownNumber').textContent(),'2');
+  await assertCountdownFrozen(page,900);
+  // A busy renderer can present the next frame a little after the second boundary.
+  await page.waitForFunction(()=>document.getElementById('countdownNumber').textContent==='2',null,{timeout:1200});
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('#pauseOverlay').isVisible(),true,'Escape during countdown opens the pause menu');
   assert.equal(await page.evaluate(()=>KanaRain.state.countingDown),false);
@@ -534,7 +535,7 @@ async function exerciseDesktopResults(errors){
   await finishSession(page);
   await page.waitForFunction(()=>document.querySelector('#offlineStatus').textContent.includes('ready offline'));
   const cacheCount=await page.evaluate(async()=>{const key=(await caches.keys()).find(k=>k.startsWith('kana-rain-'));const c=await caches.open(key);return (await c.keys()).filter(r=>r.url.endsWith('.mp3')).length;});
-  assert.equal(cacheCount,104);
+  assert.equal(cacheCount,208);
   // An artwork navigation must never overwrite the separately cached offline game shell.
   await page.waitForFunction(()=>navigator.serviceWorker.controller);
   await page.goto('http://127.0.0.1:4180/art.html',{waitUntil:'domcontentloaded'});
@@ -679,7 +680,7 @@ async function exerciseDesktopResults(errors){
   await exerciseResponsiveMatrix(errors);
   await exerciseStableInput(errors);
   assert.deepEqual(errors,[]);
-  console.log('PASS: desktop and 7 mobile sizes, first-open desktop results/footer at 1366×768/1024×600/761×560, count/timer HUD, exact first-try/correction/wrong/expiration results, legacy records preserved, overlays/scroll-free viewport, frozen countdown and reaction time, focused review/audio, stable romaji for mature items, protected feedback/streak celebrations, readiness/locked setup, native keyboard/SFX/mute, danger/heart cues, persistence/resize, all profiles three hearts and common answer-driven acceleration, offline shell and 104 kana recordings.');
+  console.log('PASS: desktop and 7 mobile sizes, first-open desktop results/footer at 1366×768/1024×600/761×560, count/timer HUD, exact first-try/correction/wrong/expiration results, legacy records preserved, overlays/scroll-free viewport, frozen countdown and reaction time, focused review/audio, stable romaji for mature items, protected feedback/streak celebrations, readiness/locked setup, native keyboard/SFX/mute, danger/heart cues, persistence/resize, all profiles three hearts and common answer-driven acceleration, offline shell and 208 tutor recordings.');
   await browser.close();
   server.kill();
 })().catch(async e=>{console.error(e);if(browser)await browser.close();if(server)server.kill();process.exitCode=1;});

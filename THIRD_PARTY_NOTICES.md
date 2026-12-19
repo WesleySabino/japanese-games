@@ -8,7 +8,8 @@ Keep those separate notices when copying or distributing the affected material.
 | --- | --- |
 | Game source, scripts, tests, and documentation | MIT. |
 | Original Kana Rain artwork and its derived game images | MIT. The AI-generated source artwork and generation prompts are retained in [assets/PROMPTS.md](01-kana-rain/assets/PROMPTS.md). |
-| Kana Rain pronunciation recordings in `01-kana-rain/kana-audio-bundle/audio/` | CC0-1.0. See the [audio notice](01-kana-rain/kana-audio-bundle/LICENSE-AUDIO.txt) and [provenance](01-kana-rain/kana-audio-bundle/PROVENANCE.md). |
+| Kana Rain voices for Shizuku and Aoba | AI-generated Japanese recordings. See the [audio notice](01-kana-rain/kana-audio-bundle/LICENSE-AUDIO.txt) and [provenance](01-kana-rain/kana-audio-bundle/PROVENANCE.md). |
+| Historical Kana Rain pronunciation fixtures | CC0-1.0. See the [archived notice](01-kana-rain/compatibility/kokoro/LICENSE-AUDIO.txt). |
 | Kana Rain imported audio-bundle metadata, documentation, and example code | MIT with the existing [Japanese Core contributors' notice](01-kana-rain/kana-audio-bundle/LICENSE-MIT.txt). Retain that copyright notice. |
 | Kana Rain menu composition and synthesized sound | CC0-1.0. See the [music notice](01-kana-rain/music/LICENSE-MUSIC.txt) and [provenance](01-kana-rain/music/PROVENANCE.md). The synthesizer source `src/music.js` is MIT. |
 | Kotoba Bloom gardens, spirit, tiles and word illustrations | MIT. The [artwork notes](02-kotoba-bloom/ART.md) and [word illustration notes](02-kotoba-bloom/WORDS.md) document the AI-generated art, prompts, original graphics and reuse of the Kana Rain spirit. |
@@ -21,7 +22,7 @@ Keep those separate notices when copying or distributing the affected material.
 
 Kana Rain excludes the audio generator's models, voice packs and runtime.
 The audio provenance and manifests retain their upstream license information.
-The recordings have a separate CC0 notice.
+The archived Kokoro recordings retain their original CC0 notice.
 
 Kotoba Bloom's 16 Japanese words were synthesized locally using Open JTalk
 and HTS Voice “Mei” from the MMDAgent Project Team. Copyright © 2009–2013

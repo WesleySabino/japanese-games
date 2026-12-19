@@ -26,7 +26,7 @@ test('production home removes render-blocking CSS requests and rebases images fo
 });
 
 test('runtime inlining escapes closing script tags and HTML comment state without changing literal values',()=>{
-  const sourceTags='<script defer src="assets/nihongo-language.js"></script>'+['translations','data','learner','audio','sfx','music','difficulty','novelty','game'].map(name=>'<script defer src="src/'+name+'.js"></script>').join('');
+  const sourceTags='<script defer src="assets/nihongo-language.js"></script>'+['translations','data','learner','audio','sfx','music','difficulty','novelty','echo-rounds','menu','echo','game'].map(name=>'<script defer src="src/'+name+'.js"></script>').join('');
   const values=['</script><img src="private-not-an-asset.png">','</ScRiPt>','<!--<script>','a < b','literal $&'];
   const runtime='window.inlineValues='+JSON.stringify(values)+';';
   const html=inlineGameRuntime('<html><head>'+sourceTags+'</head><body><main id="game"></main></body></html>',runtime);
@@ -69,7 +69,7 @@ test('compatibility dispatcher selects exactly one runtime from the actual legac
 });
 
 test('ordinary source modules and secondary pages retain their current working-tree content',()=>{
-  const plan=productionPlan();assert.equal(plan.entries.length,149,'includes the shared language client, game, public page and privacy translations');
+  const plan=productionPlan();assert.equal(plan.entries.length,274,'includes the shared language client, game, public page and privacy translations');
   assert.ok(plan.entries.some(entry=>entry.file==='LICENSE.txt'),'static distributions include the MIT license');
   assert.equal(fs.readFileSync(path.join(root,'LICENSE.txt'),'utf8').replace(/\r\n/g,'\n'),fs.readFileSync(path.join(root,'..','LICENSE'),'utf8').replace(/\r\n/g,'\n'),'distributed MIT terms match the repository license');
   for(const entry of plan.entries.filter(e=>e.file.startsWith('src/'))){assert.equal(entry.generated,undefined);assert.deepEqual(fs.readFileSync(entry.absolute),fs.readFileSync(path.join(root,entry.file)));}
@@ -89,6 +89,8 @@ test('compact audio lookup ships kana only while keeping complete source provena
   const complete=JSON.parse(fs.readFileSync(path.join(root,'kana-audio-bundle/manifest.json'),'utf8'));
   const compact=JSON.parse(fs.readFileSync(path.join(root,'kana-audio-bundle/runtime-manifest.json'),'utf8'));
   const vm=require('node:vm'),context=vm.createContext({});vm.runInContext(fs.readFileSync(path.join(root,'src/data.js'),'utf8'),context);
+  assert.equal(compact.aoba,true);
+  assert.equal(Object.keys(complete.sha256).length,208);
   assert.equal(Object.keys(compact.byKana).length,208);
   for(const kana of context.JPData.kana)assert.equal(compact.byKana[kana.char],complete.byKana[kana.char],kana.char);
   for(const char of Object.keys(compact.byKana))assert.ok(context.JPData.kanaByChar[char],char+' is an available kana');
@@ -97,7 +99,7 @@ test('compact audio lookup ships kana only while keeping complete source provena
   assert.ok(fs.statSync(path.join(root,'kana-audio-bundle/runtime-manifest.json')).size<6000);
   const plan=productionPlan(),files=plan.entries.map(x=>x.file);
   const runtime=gameRuntime();
-  const order=['translations.js','data.js','learner.js','audio.js','sfx.js','music.js','difficulty.js','novelty.js','game.js'].map(x=>runtime.indexOf('/* src/'+x+' */'));
+  const order=['translations.js','data.js','learner.js','audio.js','sfx.js','music.js','difficulty.js','novelty.js','echo-rounds.js','menu.js','echo.js','game.js'].map(x=>runtime.indexOf('/* src/'+x+' */'));
   assert.ok(order.every((x,i)=>x>=0&&(i===0||x>order[i-1])));
   assert.doesNotMatch(runtime,/KanaNoveltyHud|renderNoveltyHud/,'the runtime retains admission rules without the removed renderer');
   for(const file of ['kana-audio-bundle/manifest.json','kana-audio-bundle/original-manifest.json','kana-audio-bundle/PROVENANCE.md','kana-audio-bundle/LICENSE-AUDIO.txt','music/PROVENANCE.md','music/LICENSE-MUSIC.txt'])assert.ok(files.includes(file));

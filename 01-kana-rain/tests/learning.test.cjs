@@ -270,8 +270,15 @@ test('reference panel and target audio mark relevant reading help without affect
   const h=await game();h.app.start({reviewIds:['kana:あ']});h.skip();await h.el('listenBtn').onclick();assert.equal(h.L.assistanceFor('kana:あ','form→sound').assisted,true);assert.equal(h.L.assistanceFor('kana:か','form→sound').assisted,false);
 });
 
+test('landing on the menu never records help for a hidden lesson',async()=>{
+  const g=await game();
+  assert.equal(g.L.exposures().length,0);
+  g.el('gardenBtn').onclick();
+  assert.ok(g.L.exposures().some(e=>e.itemId==='kana:あ' && e.reason==='reference-panel'));
+});
+
 test('a round presented while a reveal is recent stays assisted even if the clock later passes the spacing rule',async()=>{
-  const g=await game({prepare(L){L.record('kana:あ','form→sound',first('known'));}});g.app.start({reviewIds:['kana:あ']});g.skip();const d=g.app.state.drops[0];assert.equal(d.id,'kana:あ');
+  const g=await game({prepare(L){L.record('kana:あ','form→sound',first('known'));L.recordExposure('kana:あ','form→sound',{reason:'lesson-reference'});}});g.app.start({reviewIds:['kana:あ']});g.skip();const d=g.app.state.drops[0];assert.equal(d.id,'kana:あ');
   g.advance(60001);g.L.record('kana:い','form→sound',first('intervening-i'));g.L.record('kana:う','form→sound',first('intervening-u'));assert.equal(g.L.assistanceFor('kana:あ','form→sound').assisted,false);
   g.submit('a');const response=g.L.attempts().at(-1);assert.equal(response.assistance,true);assert.ok(response.assistanceReasons.some(r=>r.includes('lesson-reference')));
 });

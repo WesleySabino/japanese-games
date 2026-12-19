@@ -112,7 +112,8 @@ async function failureCase(version,kind,mode,mobile=false){
 }
 async function futureGeneration(){
   const {page,ctx,before}=await open(candidate),next={...candidate,version:candidate.version+'-next-test',cache:candidate.cache+'-next-test',files:new Map(candidate.files)};
-  let html=next.files.get('/index.html').toString();assert.match(html,/<script\b[^>]*data-game-runtime[^>]*>/);html=html.replace(/(<script\b[^>]*data-game-runtime[^>]*>)/,'$1\nwindow.__futureRuntime=true;');next.files.set('/index.html',Buffer.from(html));next.files.set('/sw.js',Buffer.from(next.files.get('/sw.js').toString().replace(candidate.cache,next.cache)));
+  let html=next.files.get('/index.html').toString().replace('name="kana-rain-version" content="'+candidate.version+'"','name="kana-rain-version" content="'+next.version+'"');
+  assert.match(html,/<script\b[^>]*data-game-runtime[^>]*>/);html=html.replace(/(<script\b[^>]*data-game-runtime[^>]*>)/,'$1\nwindow.__futureRuntime=true;');next.files.set('/index.html',Buffer.from(html));next.files.set('/sw.js',Buffer.from(next.files.get('/sw.js').toString().replace(candidate.cache,next.cache)));
   try{
     served=next;fault={file:'/index.html',mode:'503'};await page.reload();await ready(page);assert.equal(await page.evaluate(()=>window.__futureRuntime===true),false,'installed cache-first worker remains playable during an HTML HTTP failure');await workerUpdate(page);assert.equal(await cachePresent(page,candidate.cache),true);preserved(before,await snapshot(page));
     fault={file:'/kana-audio-bundle/audio/kyo.mp3',mode:'503'};await workerUpdate(page);await page.reload();await ready(page);assert.equal(await page.evaluate(()=>window.__futureRuntime===true),false,'interrupted install cannot replace the HTML/runtime generation');assert.equal(await cachePresent(page,candidate.cache),true);preserved(before,await snapshot(page));

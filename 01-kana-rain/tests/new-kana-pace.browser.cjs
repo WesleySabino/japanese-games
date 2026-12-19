@@ -121,11 +121,11 @@ async function menuGeometry(page,label){
     const scroll={width:welcome.scrollWidth,height:welcome.scrollHeight,clientWidth:welcome.clientWidth,clientHeight:welcome.clientHeight,top:welcome.scrollTop,left:welcome.scrollLeft};
     welcome.scrollTop=0;welcome.scrollLeft=0;
     return {welcome:rect(welcome),panel:rect(panel),scroll,buttons:[...document.querySelectorAll('.main-menu .menu-button')].map(rect),
-      flow:['.title-lockup','.main-menu','.session-selectors','.session-summary','#menuCounts','#menuHint'].map(visible).filter(Boolean),
+      flow:['.title-lockup','#chooseTutor','.main-menu','.session-selectors','#menuHint'].map(visible).filter(Boolean),
       selects:[...panel.querySelectorAll('select')].map(el=>{const style=getComputedStyle(el);return {id:el.id,select:rect(el),label:rect(el.closest('label')),caption:rect(el.closest('label').querySelector('.setup-label')),textAlign:style.textAlign,textAlignLast:style.textAlignLast,paddingLeft:parseFloat(style.paddingLeft),paddingRight:parseFloat(style.paddingRight)};})};
   });
   const {welcome,panel,scroll}=layout;
-  assert.equal(layout.buttons.length,3,label+' has all three main-menu options');
+  assert.equal(layout.buttons.length,4,label+' has all four main-menu options');
   for(const button of layout.buttons)for(const edge of ['left','right','width']){
     assert.ok(Math.abs(panel[edge]-button[edge])<=1,label+' alphabet frame shares the menu button '+edge+': '+JSON.stringify({panel,button}));
   }
@@ -134,9 +134,10 @@ async function menuGeometry(page,label){
   for(const item of layout.flow){
     assert.ok(item.left>=welcome.left-1&&item.right<=welcome.right+1&&item.top>=welcome.top-1&&item.bottom<=welcome.bottom+1,label+' '+item.selector+' stays inside the menu');
   }
-  for(let i=1;i<layout.flow.length;i++){
-    const before=layout.flow[i-1],after=layout.flow[i];
-    assert.ok(after.top>=before.bottom-1,label+' '+before.selector+' overlaps '+after.selector+': '+JSON.stringify({before,after}));
+  // Landscape places the portrait and title alongside the buttons.
+  for(const [i,before] of layout.flow.entries())for(const after of layout.flow.slice(i+1)){
+    const separate=before.right<=after.left+1||after.right<=before.left+1||before.bottom<=after.top+1||after.bottom<=before.top+1;
+    assert.ok(separate,label+' '+before.selector+' overlaps '+after.selector+': '+JSON.stringify({before,after}));
   }
   for(const item of layout.selects){
     const {select,caption}=item;
@@ -150,7 +151,7 @@ async function menuGeometry(page,label){
   }
 }
 async function responsive(){
-  for(const [width,height] of [[1916,908],[1533,726],[1920,900],[1920,1080],[1366,768],[1280,720],[1920,720],[1024,600],[390,844],[320,568],[844,390]]){
+  for(const [width,height] of [[1916,908],[1533,726],[1920,900],[1920,1080],[1366,768],[1280,720],[1920,720],[1024,600],[1024,768],[768,1024],[390,844],[320,568],[844,390],[568,320]]){
     const page=await context({width,height}),label=width+'x'+height;await selected(page,'calm');
     const menu=await page.evaluate(()=>({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight}));assert.ok(menu.scrollWidth<=width+1);assert.ok(menu.scrollHeight<=height+1);
     for(const id of ['mode','startBtn']){const rect=await page.locator('#'+id).boundingBox();assert.ok(rect&&rect.x>=-1&&rect.y>=-1&&rect.x+rect.width<=width+1&&rect.y+rect.height<=height+1,label+' '+id+' fits');}

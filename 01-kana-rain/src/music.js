@@ -5,10 +5,10 @@
 
   const OfflineContextClass = root.OfflineAudioContext || root.webkitOfflineAudioContext;
   const BEAT = 60 / 72, INTRO_BEATS = 8, LOOP_BEATS = 64;
-  // About 30 dB under the pronunciations. A pronunciation lowers it further, and an
+  // At least 20 dB under the quietest pronunciation. A pronunciation lowers it further, and an
   // interface tone pushes it below that tone while it sounds; tests/music.browser.cjs
   // measures all three.
-  const LEVEL = .034, DUCKING = Object.freeze({ speech: .3, effects: .16 });
+  const LEVEL = .027, DUCKING = Object.freeze({ speech: .3, effects: .16 });
   const LOOKAHEAD = .6, TICK_MS = 120, FADE_IN = 2.5;
   const FADE_OUT = Object.freeze({ mute: .05, hidden: .12, menu: .7 });
   const STRING_RATE = 32000;

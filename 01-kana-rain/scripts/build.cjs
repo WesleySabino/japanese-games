@@ -7,7 +7,7 @@ const vm=require('node:vm');
 
 const root=path.resolve(__dirname,'..'),rootReal=fs.realpathSync(root),output=path.resolve(root,'dist');
 const ROOT_FILES=['index.html','about.html','robots.txt','sitemap.xml','art.html','privacy.html','manifest.webmanifest','sw.js','LICENSE.txt'];
-const SOURCE_FILES=['src/style.css','assets/nihongo-language.js','src/translations.js','assets/privacy.js','assets/pages.js','src/data.js','src/learner.js','src/audio.js','src/sfx.js','src/music.js','src/difficulty.js','src/novelty.js','src/game.js','assets/nihongo-analytics.js','assets/nihongo-analytics.css'];
+const SOURCE_FILES=['src/style.css','assets/nihongo-language.js','src/translations.js','assets/privacy.js','assets/pages.js','src/data.js','src/learner.js','src/audio.js','src/sfx.js','src/music.js','src/difficulty.js','src/novelty.js','src/echo-rounds.js','src/menu.js','src/echo.js','src/game.js','assets/nihongo-analytics.js','assets/nihongo-analytics.css'];
 const CORE_FILES=SOURCE_FILES.filter(file=>file==='assets/nihongo-language.js'||file.startsWith('src/')&&file.endsWith('.js'));
 const RUNTIME_FILE='assets/game-runtime.js';
 // Old cached entry documents still request this stable URL. Freeze its contract;
@@ -17,6 +17,8 @@ const COMPATIBILITY_SHA256=Object.freeze({
   '1.12.1':'39b5e1368120b426775cf39a24d8907f29c3c09da952646522a25991c6f1fdef'
 });
 const IMAGE_FILES=[
+  'assets/echo/umbrella.webp','assets/echo/aoba-idle.webp','assets/echo/aoba-speak.webp','assets/echo/aoba-cheer.webp','assets/echo/aoba-encourage.webp',
+  'assets/menu/wordmark.webp','assets/menu/gate.webp','assets/menu/echo.webp','assets/menu/book.webp','assets/menu/gear.webp','assets/menu/ivory.webp','assets/menu/teal.webp','assets/echo/garden.webp','assets/echo/shelter.webp','assets/echo/shizuku-idle.webp','assets/echo/shizuku-speak.webp','assets/echo/shizuku-cheer.webp','assets/echo/shizuku-encourage.webp',
   'assets/garden.webp','assets/social-garden.png','assets/spirit.webp','assets/drop.webp','assets/drop-stained.webp',
   'assets/splash.webp','assets/ripple.webp','assets/icon.png',
   'assets/concepts/visual-development.png','assets/concepts/garden-mood.png',
@@ -132,6 +134,7 @@ function productionPlan(){
   for(const recording of recordings){
     if(typeof recording!=='string'||!/^audio\/[a-z0-9-]+\.mp3$/i.test(recording))throw new Error('Invalid audio recording path: '+recording);
   }
+  recordings.push(...recordings.map(file=>'aoba/'+file));
   const runtime=compatibilityRuntime();
   const files=[...ROOT_FILES,...SOURCE_FILES,RUNTIME_FILE,...IMAGE_FILES,...AUDIO_METADATA,...MUSIC_METADATA,...recordings.map(file=>'kana-audio-bundle/'+file)].sort();
   const allowed=new Set(files);
@@ -142,7 +145,7 @@ function productionPlan(){
     return {file,...sourceFile(file)};
   });
   const approvedLookup=require('./prepare-runtime-audio.cjs').runtimePlan();
-  if(JSON.stringify(approvedLookup.byKana)!==JSON.stringify(audioManifest.byKana))throw new Error('Runtime pronunciation lookup is stale');
+  if(JSON.stringify(approvedLookup)!==JSON.stringify(audioManifest))throw new Error('Runtime pronunciation lookup is stale');
   for(const file of ROOT_FILES.filter(file=>file.endsWith('.html')))validateHtml(file,allowed,productionHtml(file));
   for(const file of SOURCE_FILES.filter(file=>file.endsWith('.css')))validateCss(read(file),file,allowed);
   const manifest=JSON.parse(read('manifest.webmanifest'));

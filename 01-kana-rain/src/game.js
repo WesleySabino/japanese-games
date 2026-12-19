@@ -184,7 +184,7 @@
     document.body.classList.remove('is-playing');document.body.classList.add('is-menu');
     keyboardOpen=false;keyboard();enableSetup(true);$('fieldSpirit').className='spirit idle';document.body.classList.remove('low-hearts','heart-hit');$('heartLoss').classList.add('hidden');$('startBtn').focus({preventScroll:true});
     syncAnimationState();music();
-    exposeLesson();
+    L.flush();
   }
   function showPause(){
     $('pauseOverlay').showModal();$('resumeBtn').focus({preventScroll:true});$('pauseOverlay').querySelector('.dialog-panel').scrollTop=0;
@@ -237,7 +237,6 @@
     if(!deferSave)L.flush();
   }
   function exposeReference(){D.kana.filter(k=>k.script===mapScript).forEach(k=>exposeReading(k.id,'reference-panel',true));L.flush();}
-  function exposeLesson(){const row=D.rowsOrder[(explore?D.rowsOrder.length:gd.rows[mapScript])-1];unlocked(mapScript).filter(k=>k.row===row).forEach(k=>exposeReading(k.id,'lesson-reference',true));L.flush();}
   async function playReading(id,reason){if(await A.play(symbol(id)))exposeReading(id,reason);}
   function clearFeedback(){clearTimeout(feedbackTimer);$('feedback').className='feedback';feedbackPriority=-1;feedbackUntil=0;currentFeedback=null;const next=feedbackQueue.shift();if(next)flash(next.text,next.bad,next.ms,next.priority,next.onShow);}
   function scheduleFeedback(){
@@ -384,6 +383,7 @@
     if(!running())return;
     if(document.hidden){pause(true);return;}
     if(!transitionSession('COUNTDOWN'))return;
+    window.KanaMenu?.readingIntro(!G.analyticsStarted && !G.reviewIds,G.mode==='kata');
     G.countdownEnd=performance.now()+3000;G.countdownValue=3;
     G.countdownTitle=title;$('countdownTitle').textContent=tr(title);$('countdownNumber').textContent='3';$('countdownOverlay').classList.remove('hidden');
     $('answer').disabled=true;$('submitBtn').disabled=true;$('skipCountdown').focus({preventScroll:true});sfx('tick');
@@ -403,7 +403,7 @@
     syncAnimationState();wakeLoop();
   }
   function start(options={}){
-    if(running()||importBusy())return;
+    if(running()||importBusy()||$('echoRain')?.open)return;
     composing=false;A.stop();
     stopLoop();clearTimeout(feedbackTimer);clearTimeout(milestoneTimer);clearTimeout(heartTimer);feedbackPriority=-1;feedbackUntil=0;currentFeedback=null;feedbackQueue=[];
     $('feedback').className='feedback';$('milestoneFeedback').className='milestone-feedback';$('heartLoss').classList.add('hidden');document.body.classList.remove('heart-hit');$('field').querySelectorAll('.drop,.effect').forEach(e=>e.remove());
@@ -421,7 +421,7 @@
     $('answer').disabled=false;$('submitBtn').disabled=false;$('answer').value='';
     renderGameLabel();
     $('lives').classList.remove('hidden');enableSetup(false);hud();keyboardOpen=mobile();resetPad();keyboard();focusAnswer();
-    fitField();initializeRounds();syncAnimationState();wakeLoop();
+    syncDockHeight();fitField();initializeRounds();syncAnimationState();wakeLoop();
   }
   function initializeRounds(){
     G.familiarSinceIntroduction=0;
@@ -770,7 +770,7 @@
   $('startBtn').onclick=$('againBtn').onclick=start;
   $('backBtn').onclick=showMenu;
   $('mode').onchange=()=>{if(running())return;const selected=$('mode').value;if(modeAvailable(selected))cfg.mode=selected;renderMenu();};
-  document.querySelectorAll('[data-script]').forEach(b=>b.onclick=()=>{mapScript=b.dataset.script;document.querySelectorAll('[data-script]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',x===b);});renderMenu();if($('progressDialog').open)exposeReference();else if(!$('welcome').classList.contains('hidden'))exposeLesson();});
+  document.querySelectorAll('[data-script]').forEach(b=>b.onclick=()=>{mapScript=b.dataset.script;document.querySelectorAll('[data-script]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',x===b);});renderMenu();if($('progressDialog').open)exposeReference();});
   const listen=async e=>{const b=e.target.closest('[data-kana]');if(b){const k=D.kana.find(k=>k.char===b.dataset.kana);if(!k)return;if(running())pause(true,false);exposeReading(k.id,'reference-audio');if(!await A.play(b.dataset.kana)&&A.enabled)flash(()=>tr('Audio is unavailable. The lesson reading is shown on the tile.'),true);}};
   $('lesson').onclick=$('masteryMap').onclick=$('resultReview').onclick=listen;
   $('listenBtn').onclick=async()=>{const t=lowest();if(t){pause(true);const reading=symbol(t.id)+' = '+readingLabel(t.id);$('pauseHint').textContent=reading;exposeReading(t.id,'target-help');await A.play(symbol(t.id));}};
@@ -847,8 +847,15 @@
   function syncViewport(){const v=window.visualViewport;document.documentElement.style.setProperty('--viewport-height',(v?.height||innerHeight)+'px');document.documentElement.style.setProperty('--viewport-top',(v?.offsetTop||0)+'px');}
   syncViewport();window.addEventListener('resize',syncViewport);window.visualViewport?.addEventListener('resize',syncViewport);window.visualViewport?.addEventListener('scroll',syncViewport);
   new ResizeObserver(fitField).observe($('field'));fitField();
-  new ResizeObserver(()=>document.documentElement.style.setProperty('--dock-height',$('answerDock').getBoundingClientRect().height+'px')).observe($('answerDock'));
-  renderMenu();renderSound();exposeLesson();
+  function syncDockHeight(){
+    const height=$('answerDock').getBoundingClientRect().height;
+    if(height)document.documentElement.style.setProperty('--dock-height',height+'px');
+  }
+  // The dock and playfield are siblings. Resize the field outside the observer
+  // delivery so WebKit can notify both, including after rotating a phone.
+  new ResizeObserver(()=>requestAnimationFrame(syncDockHeight)).observe($('answerDock'));
+  // Hidden lesson tiles are not a reading hint. Only opening the garden reveals them.
+  renderMenu();renderSound();L.flush();
   prepareFeedbackImages();
   let storageWarning=false, persistence, offlineMessage='Preparing your offline garden…';
   function renderPersistence(s){
@@ -864,6 +871,7 @@
     $('offlineStatus').textContent=tr(text);
   }
   A.ready.then(()=>{soundUnavailable=!A.available;renderSound();});
+  window.addEventListener('kana-audio-recovered',()=>{soundUnavailable=false;renderSound();});
   if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
     offlineStatus('Your garden is ready offline.');
   }).catch(()=>offlineStatus('Offline setup unavailable in this browser.'));}
@@ -886,6 +894,8 @@
       if(G.countingDown)$('countdownTitle').textContent=tr(G.countdownTitle);
     }else if(G?.endReason&&$('results').open)renderResults(G.endReason);
   });
+  window.KanaMenu?.install(mobile);
+  window.KanaEcho?.install({enableSound:toggleSound});
   // Public module boundary for the future minigame shell and meaningful integration tests.
   window.KanaRain={id:GAME,capabilities:{facets:[FACET],itemTypes:['kana'],input:['typing','sound-composer'],timed:true,playStyles:['arcade']},generateRound,render,score,dispose,start,pause,end,candidates,accepted,padPath:id=>{const c=padPath(id);return c&&{family:c.family,slot:c.slot,reading:c.reading};},get lifecycle(){return Object.freeze({session:G?.phase||'idle',panel:document.querySelector('dialog[open]')?.id||null,import:importFlow.phase});},get state(){return G;},get settings(){return {...cfg};},get gameData(){return gd;}};
 })();

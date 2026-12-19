@@ -6,7 +6,21 @@ available under the [MIT License](../LICENSE); audio and music keep their
 [separate notices](../THIRD_PARTY_NOTICES.md).
 [Contributions are welcome](../CONTRIBUTING.md).
 
-**Release 1.14.0 · 13 December 2026.** See [release history](CHANGELOG.md).
+**Release 1.15.0 · 19 December 2026.** See [release history](CHANGELOG.md).
+
+## Your first game
+
+The reading countdown shows how to read a drop and enter its sound. On a phone, tap the sound family and then the reading. Echo Rain offers a practice question on its setup screen. Tap the speaker to hear a sample and choose the matching drop. You can skip either example by starting the round.
+
+Use **Settings → Quick tutorial** to try both examples again. They never change your score or progress. Muted games show a written pronunciation for the listening exercise.
+
+## Echo Rain
+
+Choose **Echo Rain** on the title screen or open [the listening game](http://127.0.0.1:4173/#echo) on the development server. Pick a kana set and start a 45-second run. Listen to the tutor and tap anywhere in the lane with the matching drop, even down by its reflection. On a keyboard, use **1**, **2** and **3** from left to right. The speaker repeats the sound. **Esc** pauses or resumes play.
+
+Try the first 15 hiragana, vowels alone, either complete script or all 208 kana. Each wave has one possible answer. Missed sounds come back after two other prompts. A correction earns a catch, and a first-try catch builds a streak. Listening results last for one run and leave reading records and unlocks unchanged.
+
+Shizuku and Aoba use prerecorded, AI-generated Japanese voices. Tap the portrait on the main menu or Echo Rain setup screen, or choose **Settings → Change tutor**. Tap either portrait to hear the voice, then confirm your choice for both games. Closing the picker cancels a preview. Look for Aoba’s leaf pin in the two scenes after a round.
 
 Session and import phases now have explicit transitions. Hidden-tab resumes stay paused, panels retain their return destination, unfinished IME composition clears between sessions, and cancelled audio/import work cannot affect a later screen. The [state-machine map](STATE_MACHINES.md) records the runtime workflows, their owners and regression checks.
 
@@ -32,7 +46,7 @@ Run `pnpm test` and `pnpm build && pnpm test:journey` for the new progression an
 
 ## Existing game
 
-The illustrated garden, correct-answer/mistake/expiration counters, streaks, accelerating rain, pronunciation audio, touch sound pad and saved progress remain the core experience. The title screen asks only for **Alphabet**. All sessions use one shared pace and cautious new-kana recovery. Settings contains language, device effects and analytics/privacy controls. Session setup is no longer repeated there.
+Choose **Enter the Garden** for the original reading game. Choose an alphabet below the play buttons and a tutor by tapping the portrait. Reading sessions share one pace and cautious new-kana recovery. Settings includes language, device effects and analytics/privacy controls.
 
 The title menu fits the available height without internal scrolling. The alphabet field is centered, and the entry and input hints occupy separate lines so they remain readable on short screens. Settings includes the same sound toggle as the main sound button: both mute pronunciation, menu music and interface effects and remember the existing preference.
 
@@ -50,7 +64,7 @@ pnpm start
 
 Open http://127.0.0.1:4173/. A different port can be supplied through `PORT`. No build or runtime framework is required. Use HTTP rather than opening `index.html` directly, because audio lookup, IndexedDB and offline caching require a web origin.
 
-## One arcade loop
+## Reading arcade
 
 - Regular runs last **three minutes**. Every run starts with **three hearts**, including the one-minute mistake-review shortcut.
 - The adaptive rain curve has a 10-second initial fall, capped at 3.5×. The curve follows the player, not the clock: each correct answer advances it by 1.6 seconds and each expiration steps it back 20 seconds, never below the opening pace. Pauses freeze the clock, falling drops and automatic-submit delay.
@@ -101,9 +115,9 @@ Concurrent tabs keep their own pending journals and merge learning events and co
 
 IndexedDB also retains one bounded checkpoint (`jp-learner-v1:checkpoint:v1`), refreshed at most once per minute during ordinary saves. Invalid copies are ignored independently so valid primary, checkpoint and legacy data remain usable. The optional checkpoint has a separate transaction: quota failure cannot undo a completed primary commit. This is local redundancy, not a cloud backup or protection against clearing all site data or losing the device; keep exported backups for those cases.
 
-Pronunciations use only the supplied `kana-audio-bundle/` recordings. All 208 kana map to 104 runtime MP3 files, with shared pronunciation files for the alphabets and separately recorded homophones. The source bundle retains its 112 recordings and full provenance; eight historical word examples are excluded from the game/offline build. Correct answers, corrections, expirations, lesson tiles and review cards retain audio. The complete manifest, licenses and provenance remain available; gameplay loads a compact lookup.
+Pronunciations use only the supplied `kana-audio-bundle/` recordings. Each tutor covers all 208 kana with 104 recordings. The alphabets share readings, with separate files for homophones. The original Kokoro bundle is archived in `compatibility/kokoro/` to test older releases. Correct answers, corrections, expirations, lesson tiles and review cards retain audio. The complete manifest, licenses and provenance remain available; gameplay loads a compact lookup.
 
-The title screen plays a quiet koto and shakuhachi piece in the miyako-bushi scale. It is synthesized live by `src/music.js` (no audio file), starts after the first gesture, follows the sound control, stops in hidden tabs and fades out when the rain begins. It sits about 31 dB under the pronunciations and steps under interface tones while they sound. Provenance, levels and the CC0-1.0 notice are in `music/`; `pnpm test:music` checks the lifecycle, the levels and the loop joins.
+The title screen plays a quiet koto and shakuhachi piece in the miyako-bushi scale. It is synthesized live by `src/music.js` (no audio file), starts after the first gesture, follows the sound control, stops in hidden tabs and fades out when the rain begins. The score stays at least 20 dB below the softest pronunciation in the 400 ms level test and gets quieter during speech and interface tones. Provenance, levels and the CC0-1.0 notice are in `music/`; `pnpm test:music` checks the lifecycle, the levels and the loop joins.
 
 The service worker caches the application, optimized gameplay images, audio lookup and recordings. Wait for **Your garden is ready offline** before relying on offline play. The art gallery loads source artwork separately on demand. Release cache changes do not reset learner storage.
 
@@ -118,6 +132,9 @@ Activity events still use the existing `practice_start` / `practice_complete` na
 ```sh
 pnpm test
 pnpm exec playwright install chromium
+pnpm test:menu
+pnpm test:mobile-rotation
+pnpm test:echo
 pnpm test:browser
 pnpm test:improvements
 pnpm test:novelty-presentation
@@ -129,6 +146,7 @@ pnpm test:effects
 pnpm build
 pnpm test:quick-wins
 pnpm test:update
+pnpm test:update-1.14
 pnpm test:storage
 pnpm test:mixed-version-storage
 pnpm test:import
@@ -137,6 +155,8 @@ pnpm test:import
 Browser suites use isolated profiles and temporary localhost servers. The sound-pad suite measures fall distance, dock size and touch targets at eight phone sizes, and checks quick taps, ignored bounces, cancelled slides, stable slots, correction and evidence labels. `test:katakana-bridge` checks the hiragana completion gate, retained legacy access, katakana typing on desktop and the pad on phones, hiragana-partner hints and corrections, continued introductions in the same run and the evidence labels. The suites also check all three recovery profiles, three hearts, common acceleration, countdowns, input, pause/resume, results, focused review, touch layouts, row progression, offline audio and saved data. Title-menu checks cover 11 viewport sizes, centered fields, no internal scrolling and separated hints. Generated reports/screenshots stay in ignored test artifacts.
 
 `test:quick-wins` checks the built `dist/` after `pnpm build`: results actions on phones and desktop, keyboard and touch focus through both pad stages, synchronized sound controls, and reload of synthetic saved progress. Keyboard/assistive activation moves focus from a family to its first enabled sound; Back or an answer returns to that family. Pointer/touch activation does not force a new focus target or open the native keyboard.
+
+`test:update-1.14` exercises an in-progress update from the previous production build on desktop and touch. It checks the last answer in an old tab, an interrupted audio download, recovery, both storage backends and the new offline cast.
 
 `test:update` installs the pinned 1.10.1 production build, creates real browser saves from synthetic history and switches the same localhost origin to the validated candidate build. Desktop and phone scenarios verify exact historical evidence, rows, brakes, preferences and both storage backends after activation/reload, online play, offline play/audio/navigation and reconnect. An interrupted audio download must leave the old version playable offline; retry must finish the upgrade without losing intervening answers. Service workers are deliberately enabled only in the disposable test contexts. Historical payload provenance is in [the fixture README](tests/fixtures/releases/README.md); coverage and remaining limits are in [TESTING](TESTING.md).
 
@@ -154,6 +174,6 @@ For an opt-in storage diagnostic, run `pnpm benchmark:save`. It uses disposable 
 
 Use `pnpm benchmark:save --baseline` to measure the pinned 1.11.1 learner, then the command without arguments for current code, with other browser/CPU-heavy work stopped. Reports are separate in `tests/artifacts/save-performance/baseline/` and `candidate/`. Full history and settings must survive both runs; timing percentiles are diagnostic, not a CI performance threshold or measured game FPS.
 
-The garden, spirit poses and water sprites keep the established teal, ivory and gold presentation. The public `art.html` gallery, runtime WebP images, source masters and [art prompts](assets/PROMPTS.md) remain. The gallery's concepts and atlases are public assets and also document the current art direction. Superseded mockups, infographics and prototypes are recoverable from Git history.
+Shizuku (しずく) is the little rain spirit with two leaves. The garden, spirit poses and water sprites keep the established teal, ivory and gold presentation. The public `art.html` gallery, runtime WebP images, source masters and [art prompts](assets/PROMPTS.md) remain. The gallery's concepts and atlases are public assets and also document the current art direction. Superseded mockups, infographics and prototypes are recoverable from Git history.
 
 `pnpm build` creates `dist/` from an explicit production allowlist. It excludes private exports, prototypes, development scripts, tests and design documents. A build does not perform publication; deployment uses the verified release package. HTTPS or localhost is required for the service worker. Index/about metadata, canonical URLs, sitemap and robots retain the production address.

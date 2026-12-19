@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="kana-rain-version" content="1.15.0">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta name="theme-color" content="#102b2d">
   <meta name="description" content="Practice hiragana and katakana with falling kana, pronunciation audio, short sessions, and saved progress. Play Kana Rain free in your browser.">
@@ -58,6 +59,9 @@
   <script defer src="src/music.js"></script>
   <script defer src="src/difficulty.js"></script>
   <script defer src="src/novelty.js"></script>
+  <script defer src="src/echo-rounds.js"></script>
+  <script defer src="src/menu.js"></script>
+  <script defer src="src/echo.js"></script>
   <script defer src="src/game.js"></script>
   <link rel="stylesheet" href="/assets/nihongo-analytics.css">
   <script defer src="/assets/nihongo-analytics.js" data-app="rain" data-measurement-id="G-F69S8JDW5M"></script>
@@ -102,17 +106,23 @@
     </div>
     <div id="fieldSpirit" class="spirit idle" aria-hidden="true"></div>
     <section id="welcome" class="title-screen" aria-label="Main menu">
-      <div class="title-lockup"><div class="title-emblem" aria-hidden="true"></div><h1 class="game-title">Kana Rain<svg class="title-leaf" aria-hidden="true"><use href="#icon-leaf"/></svg></h1><p class="title-subtitle">A little rain. A little reading.</p></div>
+      <div class="title-lockup">
+        <h1 class="game-title"><span class="sr-only">Kana Rain</span></h1>
+        <p class="title-subtitle">A little rain. A little reading.</p>
+      </div>
+      <button id="chooseTutor" aria-haspopup="dialog" disabled>
+        <span class="tutor-art" aria-hidden="true"></span>
+        <span class="name-ribbon"><span id="tutorName">Shizuku</span><span class="tutor-choice" aria-hidden="true">⇄</span></span>
+      </button>
       <nav class="main-menu" aria-label="Game menu">
-        <button id="startBtn" class="menu-button primary"><svg class="control-icon" aria-hidden="true"><use href="#icon-leaf"/></svg><span>Enter the Garden</span><span class="menu-chevron" aria-hidden="true">›</span></button>
-        <button id="gardenBtn" class="menu-button"><svg class="control-icon" aria-hidden="true"><use href="#icon-book"/></svg><span>My Kana Garden</span><span class="menu-chevron" aria-hidden="true">›</span></button>
-        <button id="settingsBtn" class="menu-button"><svg class="control-icon" aria-hidden="true"><use href="#icon-gear"/></svg><span>Settings</span><span class="menu-chevron" aria-hidden="true">›</span></button>
+        <button id="startBtn" class="menu-button primary"><i aria-hidden="true"></i><span>Enter the Garden</span><small>Reading · 3 hearts · 3 minutes</small></button>
+        <button id="echoBtn" class="menu-button" aria-haspopup="dialog"><i aria-hidden="true"></i><span>Echo Rain</span><small>Listening · 45 seconds</small></button>
+        <button id="gardenBtn" class="menu-button"><i aria-hidden="true"></i><span>My Kana Garden</span></button>
+        <button id="settingsBtn" class="menu-button"><i aria-hidden="true"></i><span>Settings</span></button>
       </nav>
       <div class="session-selectors" aria-label="Session setup">
         <label><span class="setup-label">Alphabet</span><select id="mode"><option value="hira">Hiragana</option><option value="kata">Katakana</option><option value="journey">Journey (both)</option></select></label>
       </div>
-      <p class="session-summary">3 hearts · 3 minutes · Rain builds as you play</p>
-      <p id="menuCounts" class="menu-counts">Track hits, mistakes and expired drops.</p>
       <p id="menuHint" class="menu-hint">Romaji · <kbd>Enter</kbd> to begin</p>
     </section>
     <div id="answerDock" class="answer-dock hidden">
@@ -130,10 +140,79 @@
     <aside id="storageNotice" class="storage-notice hidden" role="status" aria-live="polite"></aside>
     <div id="milestoneFeedback" class="milestone-feedback" role="status" aria-live="polite"></div>
     <div id="heartLoss" class="heart-loss hidden" role="status" aria-live="assertive"><span class="heart-loss-icon" aria-hidden="true">♡</span><span>One heart lost</span></div>
-    <section id="countdownOverlay" class="countdown-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="countdownTitle"><p class="eyebrow">READ · RECALL · REPEAT</p><h2 id="countdownTitle">Ready for the rain?</h2><strong id="countdownNumber" class="countdown-number" aria-live="polite">3</strong><p id="countdownInstruction">Type the sound. Clear the rain.</p><button id="skipCountdown" class="text-button" type="button">Skip countdown</button></section>
+    <section id="countdownOverlay" class="countdown-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="countdownTitle"><p class="eyebrow">READ · RECALL · REPEAT</p><h2 id="countdownTitle">Ready for the rain?</h2><div id="readingLesson" hidden><span class="demo-drop" lang="ja">か</span><span aria-hidden="true">→</span><kbd>k</kbd><kbd>a</kbd></div><strong id="countdownNumber" class="countdown-number" aria-live="polite">3</strong><p id="countdownInstruction">Type the sound. Clear the rain.</p><button id="skipCountdown" class="text-button" type="button">Skip countdown</button></section>
     <div class="world-status"><span id="saveStatus" role="status" aria-live="polite">Checking saved progress…</span><span id="offlineStatus">Preparing your offline garden…</span></div>
     <nav class="art-link" aria-label="About the game"><a href="about.html">About Kana Rain</a> · <a href="art.html">Artwork ↗</a></nav>
   </main>
+  <dialog id="echoRain" aria-label="Echo Rain">
+    <div class="rain-lines" aria-hidden="true"></div>
+    <div class="echo-screen" id="echoSetup">
+      <div class="echo-heading">
+        <p class="echo-eyebrow">Kana Rain</p>
+        <h2>Echo Rain</h2>
+      </div>
+      <button id="echoTutor" aria-haspopup="dialog" aria-label="Change tutor">
+        <span class="echo-portrait" aria-hidden="true"></span>
+        <span class="echo-name"><span id="echoName"></span> <span class="tutor-choice" aria-hidden="true">⇄</span></span>
+      </button>
+      <div class="echo-settings">
+        <p>Listen to your tutor. Tap anywhere in the lane with the matching kana.</p>
+        <div id="echoLesson" class="sound-lesson" hidden>
+          <button data-demo-sound aria-label="Listen"><svg class="control-icon" aria-hidden="true"><use href="#icon-sound"/></svg></button>
+          <button class="demo-drop" lang="ja">あ</button><button class="demo-drop" lang="ja">い</button><button class="demo-drop" lang="ja">う</button>
+          <span role="status"></span>
+        </div>
+        <label><span>Kana set</span>
+          <select id="echoSet">
+            <option value="vowels">Hiragana · Vowels</option>
+            <option value="first" selected>Hiragana · First 15</option>
+            <option value="hiragana">Hiragana · 104</option>
+            <option value="katakana">Katakana · 104</option>
+            <option value="all">Mixed · 208</option>
+          </select>
+        </label>
+        <button class="menu-button primary" id="echoStart"></button>
+        <small>Listening practice leaves reading progress unchanged.</small>
+      </div>
+    </div>
+    <div id="echoPlay" hidden>
+      <header class="echo-hud">
+        <div><small>CATCHES</small><b id="echoScore">0</b></div>
+        <div><small>STREAK</small><b id="echoStreak">0</b></div>
+        <div><small>TIME</small><b id="echoTime">0:45</b></div>
+        <button id="echoPause" aria-label="Pause game"><svg class="control-icon" aria-hidden="true"><use href="#icon-pause"/></svg></button>
+      </header>
+      <div id="echoField" role="group" aria-label="Falling kana">
+        <button aria-keyshortcuts="1"><span class="echo-drop" lang="ja"></span><i aria-hidden="true"></i></button>
+        <button aria-keyshortcuts="2"><span class="echo-drop" lang="ja"></span><i aria-hidden="true"></i></button>
+        <button aria-keyshortcuts="3"><span class="echo-drop" lang="ja"></span><i aria-hidden="true"></i></button>
+      </div>
+      <div class="echo-bank">
+        <span class="echo-portrait" aria-hidden="true"></span>
+        <div><span class="echo-name" id="echoSpeaker"></span><span id="echoNote" role="status"></span></div>
+        <button id="echoReplay" aria-label="Listen again" aria-keyshortcuts="Space"><svg class="control-icon" aria-hidden="true"><use href="#icon-sound"/></svg></button>
+      </div>
+    </div>
+    <div id="echoBreak" class="echo-screen" hidden>
+      <div class="echo-heading"><p class="echo-eyebrow">Echo Rain</p><h2 id="echoBreakTitle"></h2></div>
+      <span class="echo-portrait" aria-hidden="true"></span>
+      <p id="echoBreakNote"></p>
+      <button id="echoResume" class="menu-button primary"></button>
+      <button id="echoFinish" class="text-button">Finish this session</button>
+    </div>
+    <div id="echoResults" class="echo-screen" hidden>
+      <div class="echo-heading"><p class="echo-eyebrow">Echo Rain</p><h2 id="echoTotal"></h2></div>
+      <div id="echoStory" role="img"></div>
+      <dl>
+        <div><dt>First try</dt><dd id="echoClean"></dd></div>
+        <div><dt>Best streak</dt><dd id="echoHigh"></dd></div>
+        <div><dt>Missed</dt><dd id="echoMissed"></dd></div>
+      </dl>
+      <button id="echoAgain" class="menu-button primary">Play again</button>
+      <button id="echoChange" class="text-button">Change set or tutor</button>
+    </div>
+    <button id="echoExit" aria-label="Main menu"><svg class="control-icon" aria-hidden="true"><use href="#icon-return"/></svg></button>
+  </dialog>
   <dialog id="pauseOverlay" class="game-dialog pause-dialog" aria-labelledby="pauseTitle">
     <div class="dialog-panel"><div class="pause-mark" aria-hidden="true">Ⅱ</div><p class="eyebrow">GAME PAUSED</p><h2 id="pauseTitle">A moment of quiet.</h2><p>Your garden will wait.</p><p id="pauseHint" class="pause-hint" role="status"></p>
       <div class="dialog-menu"><button id="resumeBtn" class="menu-button primary"><span>Continue</span><span aria-hidden="true">›</span></button><button id="pauseGardenBtn" class="menu-button"><span>My Kana Garden</span><svg class="control-icon" aria-hidden="true"><use href="#icon-book"/></svg></button><button id="pauseSettingsBtn" class="menu-button"><span>Settings</span><svg class="control-icon" aria-hidden="true"><use href="#icon-gear"/></svg></button><button id="pauseHelpBtn" class="menu-button"><span>How to play</span><svg class="control-icon" aria-hidden="true"><use href="#icon-help"/></svg></button><button id="finishBtn" class="text-button">Finish this session</button></div>
@@ -174,11 +253,39 @@
     <div class="dialog-panel"><div class="panel-heading"><h2 id="settingsTitle">Your little rain</h2><button id="closeSettings" class="dialog-close" aria-label="Close settings">×</button></div><p class="eyebrow">YOUR DEVICE &amp; PRIVACY</p>
       <label class="language-row"><span>Language</span><select id="language" data-language hidden></select></label>
       <p id="settingsNote" class="field-note">Progress stays on this device when storage is available; export a backup from My Kana Garden.</p>
+      <button id="settingsTutor" class="effects-toggle tutor-choice" aria-haspopup="dialog"><span>Change tutor</span><span class="effects-state"></span></button>
+      <button id="tourOpen" class="effects-toggle" aria-haspopup="dialog"><span>Quick tutorial</span><span aria-hidden="true">›</span></button>
       <button id="settingsSoundBtn" class="effects-toggle sound-toggle" type="button" aria-pressed="true" aria-label="Mute pronunciation, music and effects" aria-describedby="settingsSoundNote">Sound <span id="settingsSoundState" class="effects-state">On</span></button><p id="settingsSoundNote" class="field-note effects-note">Pronunciation, menu music and interface effects share this sound control.</p>
       <button id="effectsBtn" class="effects-toggle" type="button" aria-pressed="false">Reduced effects <span class="effects-state">Off</span></button><p class="field-note effects-note">Calmer motion; gameplay stays the same.</p>
       <button class="text-button analytics-entry" type="button" data-analytics-settings>Analytics and privacy</button>
       <div class="panel-actions"><button id="saveSettings" class="menu-button primary"><span>Return to the Garden</span><span aria-hidden="true">›</span></button></div>
     </div>
+  </dialog>
+  <dialog id="tutorDialog" class="lesson-dialog" aria-labelledby="pickerTitle">
+    <div class="panel-heading"><h2 id="pickerTitle">Choose your tutor</h2><button id="tutorCancel" class="dialog-close" aria-label="Cancel">×</button></div>
+    <p><span id="tutorTip"></span> <span>Both voices are AI-generated.</span></p>
+    <div class="tutor-lineup">
+      <button data-choose-tutor="shizuku" aria-pressed="false">
+        <span lang="ja">しずく</span><i class="tutor-art"></i><strong>Shizuku</strong><small>Rain spirit</small>
+      </button>
+      <button data-choose-tutor="aoba" aria-pressed="false">
+        <span lang="ja">あおば</span><i class="tutor-art"></i><strong>Aoba</strong><small>Teacher</small>
+      </button>
+    </div>
+    <button class="menu-button primary" id="tutorConfirm"></button>
+  </dialog>
+  <dialog id="tourDialog" class="lesson-dialog" aria-labelledby="tourTitle">
+    <div class="panel-heading"><h2 id="tourTitle">Quick tutorial</h2><button id="tourSkip" class="dialog-close" aria-label="Close">×</button></div>
+    <p class="eyebrow" id="tourStep"></p>
+    <p id="tourInstruction"></p>
+    <div id="tourReading">
+      <span class="demo-drop" lang="ja">か</span><span aria-hidden="true">→</span>
+      <input id="tourAnswer" aria-label="Type romaji" placeholder="ka" maxlength="2" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button id="tourFamily">K</button><button id="tourSound" disabled>ka</button>
+      <span role="status"></span>
+    </div>
+    <div id="tourListening"></div>
+    <button class="menu-button primary" id="tourNext"></button>
   </dialog>
   <dialog id="results" class="game-dialog results-dialog" aria-labelledby="resultTitle">
     <div class="dialog-panel">
@@ -188,6 +295,7 @@
   </dialog>
   <dialog id="helpDialog" class="game-dialog help-dialog" aria-labelledby="helpTitle">
     <div class="dialog-panel"><div class="panel-heading"><h2 id="helpTitle">Read. Recall. Let it rain.</h2><button id="closeHelp" class="dialog-close" aria-label="Close instructions">×</button></div><p class="eyebrow">WELCOME TO THE GARDEN</p>
+      <p data-copy="help.echo"><b>Echo Rain</b> is a 45-second listening game. Tap anywhere in the matching lane or press 1, 2 or 3. Tap the speaker to listen again. Practice any set without changing your reading progress.</p>
       <p data-copy="help.intro">Start with Hiragana and type its sound: <b>あ → a</b>, <b>し → shi</b>. Correct answers submit automatically. Short answers such as <b>n</b> wait briefly for another letter; stop typing to accept, or press <kbd>Enter</kbd> immediately.</p>
       <p data-copy="help.play">Choose <b>Hiragana</b>, <b>Katakana</b> or <b>Journey (both)</b> on the main menu. Each session begins with a short countdown; choose <b>Skip countdown</b> when you are ready. You can answer any visible drop; the highlighted drop is the priority.</p>
       <p data-copy="help.hearts">Read the rain and follow your <b>correct answers, mistakes and expired drops</b>. Each accepted correct answer counts once, including corrections; each wrong submission counts once. Expiring a drop is counted separately and does not add another wrong answer. A regular run lasts <b>three minutes</b>, with <b>three hearts</b>. Rain speeds up as you answer correctly and eases off whenever a drop gets through. Every drop that reaches the ground costs one heart and clears any unfinished answer; losing all hearts ends the run.</p>

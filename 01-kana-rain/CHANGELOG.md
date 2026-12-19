@@ -1,5 +1,17 @@
 # Kana Rain releases
 
+## 1.15.0 — 2026-12-19
+
+- Added Echo Rain, a 45-second listening game with three full-height lanes, five practice sets, sound replay and delayed retries. Listening scores stay separate from reading progress.
+- Painted a portrait garden and new tutor poses. Catches scatter droplets and missed sounds send ripples across the pond. The umbrella scenes tell a small story between rounds.
+- Added English, Spanish and Portuguese controls, automatic pause, offline resources and playback recovery. Both tutors have 104 AI-generated recordings and four illustrated poses each.
+- Repainted the title, menu icons and frames. Added animated tutor portraits, voice previews and a maple-patterned haori for Aoba.
+- Added first-visit examples and an interactive tutorial in Settings. Reworked menu sounds with water drops, plucked notes and wooden taps.
+- Fixed a race where a forced dialog close could resume Echo Rain behind the menu, play unsolicited prompts and prevent re-entry. Muting also cancels scheduled interface notes.
+- Fixed overlapping touch controls and short landscape layouts. Restoring Aoba during audio startup no longer interrupts the first prompt.
+- Opening the title now leaves reading history untouched. Revisiting the garden still records the help a player sees. No progress conversion is needed.
+- The offline installer checks the release and tutor pack before activating. A failed download keeps the existing game available.
+
 ## 1.14.0 — 2026-12-13
 
 - Choose English, Spanish or Portuguese from the browser language, defaulting to English. Players can override it or restore automatic selection in Settings.

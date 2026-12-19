@@ -1,12 +1,9 @@
-Japanese Core generated kana audio
+Kana Rain pronunciation audio · 1.15.0
 
-CC0-1.0. Synthesized by the project with the Apache-2.0 Kokoro-82M model and voice pack; no third-party recording is included.
+The clips under audio/ and aoba/audio/ are AI-generated Japanese speech
+created for Kana Rain using OpenAI Realtime 2.1. No model, voice pack or
+runtime is distributed. See PROVENANCE.md for the voices and processing.
 
-SPDX identifier: CC0-1.0
-License reference: https://creativecommons.org/publicdomain/zero/1.0/
-Legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
-
-This notice covers audio/*.mp3. Metadata, documentation and example code
-from the project are covered by LICENSE-MIT.txt. The generator models,
-voice packs and runtime are not distributed in this bundle. Their original
-license and provenance metadata is retained in original-manifest.json.
+The earlier CC0 recording notice applies to the archived Kokoro set under
+compatibility/kokoro/. LICENSE-MIT.txt contains the original Japanese Core
+notice for the inherited kana mapping and audio-bundle metadata.

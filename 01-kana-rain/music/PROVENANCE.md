@@ -29,7 +29,7 @@ The music plays only on the title screen and only after the player's first tap, 
 
 Measured on an offline render with `ffmpeg -af ebur128` and in `tests/music.browser.cjs`:
 
-- The music is about −46 LUFS integrated, with peaks near −30 dBFS. A pronunciation such as `ka.mp3` is about −15 LUFS, so the music sits about 31 dB below the recordings.
+- The menu score uses a master gain of 0.027. The 400 ms RMS measurement compares the score against all 208 speech recordings and requires at least 20 dB of separation before ducking.
 - While a pronunciation plays, the music drops by about 10 dB (×0.3).
 - While an interface tone plays, the music drops by 16 dB (×0.16) for the tone's length. Its peaks (about −45.6 dBFS) then stay below the tones' peaks (−40.5 to −40.9 dBFS), and its loudest 75 ms (about −57 dBFS) below the quietest tone (−55 dBFS).
 
