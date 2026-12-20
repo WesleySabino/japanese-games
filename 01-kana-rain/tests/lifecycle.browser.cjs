@@ -9,6 +9,7 @@ async function checkLifecycle(browser, baseUrl) {
   fs.mkdirSync(out, { recursive: true });
   for (const mobile of [false, true]) {
     const context = await browser.newContext({ serviceWorkers: 'block', viewport: mobile ? { width: 390, height: 844 } : { width: 1366, height: 768 }, isMobile: mobile, hasTouch: mobile });
+    if (mobile) await require('./helpers/reading-context.cjs')(context);
     await context.addCookies([{ name: 'ng_analytics_consent', value: 'denied', url: baseUrl }]);
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));

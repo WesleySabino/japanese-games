@@ -19,6 +19,7 @@ function fixture({flag=true,legacy=false,complete=false,almost=false,rows=legacy
 const phone=viewport=>viewport.width<500||viewport.height<500;
 async function open(saved=fixture({legacy:true}),viewport={width:1366,height:768}){
   const mobile=phone(viewport),context=await browser.newContext({viewport,isMobile:mobile,hasTouch:mobile,serviceWorkers:'block'});contexts.push(context);
+  if (mobile) await require('./helpers/reading-context.cjs')(context);
   await context.addCookies([{name:'ng_analytics_consent',value:'denied',url:origin,sameSite:'Lax'}]);await context.route('**/*',r=>{const u=new URL(r.request().url());return ['GET','HEAD'].includes(r.request().method())&&(u.origin===origin||['data:','blob:'].includes(u.protocol))?r.continue():r.abort();});
   await context.addInitScript(saved=>{if(localStorage.getItem('katakana-bridge-fixture'))return;localStorage.setItem('jp-learner-v1',JSON.stringify(saved));localStorage.setItem('katakana-bridge-fixture','1');},saved);
   const p=await context.newPage();p.on('pageerror',e=>errors.push({viewport,error:e.message}));await p.goto(origin,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>!!window.KanaRain);await p.evaluate(()=>document.fonts.ready);const boot=await p.evaluate(()=>({katakanaUnlocked:KanaRain.gameData.katakanaUnlocked,rows:KanaRain.gameData.rows,option:document.querySelector('#mode option[value=kata]').outerHTML,optionDisabled:document.querySelector('#mode option[value=kata]').disabled,location:location.href}));report.boots||=[];report.boots.push(boot);return p;

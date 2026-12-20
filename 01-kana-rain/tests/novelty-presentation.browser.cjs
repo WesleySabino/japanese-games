@@ -12,6 +12,7 @@ let browser,server;
 
 async function context(viewport={width:1920,height:1080},remoteName=false,fixtureKind='held'){
   const ctx=await browser.newContext({viewport,isMobile:viewport.width<500,hasTouch:viewport.width<500,serviceWorkers:'block'});
+  if (viewport.width <= 750) await require('./helpers/reading-context.cjs')(ctx);
   contexts.push(ctx);
   const origin=remoteName?'http://kana-rain.invalid:4186':url;
   await ctx.addCookies([{name:'ng_analytics_consent',value:'denied',url:origin,sameSite:'Lax'}]);

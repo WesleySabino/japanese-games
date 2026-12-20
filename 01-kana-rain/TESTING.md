@@ -1,18 +1,21 @@
 # Testes do Kana Rain
 
-## Menu e Echo Rain · 1.15.0
+## Menu e Echo Rain · 1.15.1
+
+- `pnpm test:mobile-rotation` verifica o menu em celulares e tablets, inclusive na horizontal. Somente Echo Rain pode iniciar. A troca de tutor, o jardim, as configurações e o progresso continuam disponíveis.
+- Os testes de menu, Echo Rain, rotação e atualização usam a detecção real de tela e toque. Para testar os componentes de leitura em janelas compactas, `helpers/reading-context.cjs` simula apenas a disponibilidade do modo de leitura. O toque, o teclado e o tamanho da tela continuam nativos.
 
 - `pnpm test:menu` verifica o modo com um tutor, a prévia de voz, a confirmação e o cancelamento de uma troca, a primeira partida em cada modo e a repetição do tutorial. A suíte usa as duas vozes publicadas e testa também a recuperação após falha de rede.
 - `pnpm test:echo` verifica a rodada por toque e teclado, repetição de áudio, pausa, fechamento nativo e reabertura. Pressionar Esc repetidamente durante uma pausa não pode deixar a voz tocando no menu.
 
-- `pnpm build` e `pnpm test:update-1.14` verificam a atualização da versão anterior com um jogo aberto, uma instalação interrompida e uma retomada sem conexão. A comparação usa os dois mecanismos de armazenamento e históricos sintéticos.
+- `pnpm build` e `pnpm test:update-1.14` verificam a atualização da versão 1.14 com um jogo aberto, uma instalação interrompida e uma retomada sem conexão. A comparação usa os dois mecanismos de armazenamento e históricos sintéticos.
 - `pnpm test:music` decodifica as 208 gravações e compara o volume da música com o da voz mais baixa, incluindo vogais com menos de 400 ms.
 
 ## Ciclos de vida explícitos
 
 O [mapa de máquinas de estado](STATE_MACHINES.md) cobre os fluxos do runtime e seus responsáveis. `lifecycle.test.cjs` verifica transições da sessão, eventos repetidos, retorno entre painéis, retomada em aba oculta, composição IME entre partidas, leitura de importação substituída, aplicação protegida e nova tentativa após falha. `audio-lifecycle.test.cjs` verifica cancelamento durante carregamento e `Audio.play()`, substituição de pedidos e falhas de áudio. `sfx.test.cjs` cobre cancelamento de tons ativos e de continuações pendentes quando a página fica oculta.
 
-`pnpm test:browser` inclui `lifecycle.browser.cjs`: diálogos e foco nativos, Escape, troca de painéis, reinício após composição IME e controles por teclado/toque no desktop e celular. As capturas ficam em `tests/artifacts/lifecycle/`. A visibilidade é injetada com `document.hidden` e evento de visibilidade, como na suíte de música; isso verifica as guardas da aplicação, sem simular suspensão do sistema operacional. A geração de cache muda para entregar o runtime atualizado como um pacote completo.
+`pnpm test:browser` inclui `lifecycle.browser.cjs`: diálogos e foco nativos, Escape, troca de painéis, reinício após composição IME e controles por teclado e toque em janelas de vários tamanhos. As capturas ficam em `tests/artifacts/lifecycle/`. A visibilidade é injetada com `document.hidden` e evento de visibilidade, como na suíte de música; isso verifica as guardas da aplicação, sem simular suspensão do sistema operacional. A geração de cache muda para entregar o runtime atualizado como um pacote completo.
 
 `pnpm test:update 1.13.0` instala o pacote público anterior, fixado pelo commit `c3ba0758ac94ff8fa555ab3a903434003fe7448a`, e exige preservação exata de histórico sintético, preferências, linhas e acessos antes/depois da ativação, em PC e celular, online/offline e com instalação interrompida. Esse caminho também faz parte do CI; nenhuma exportação pessoal ou perfil real é usado.
 

@@ -2,8 +2,7 @@
 const assert = require('node:assert/strict');
 
 async function checkLanguages(browser, origin) {
-  const context = await browser.newContext({ locale: 'pt-BR', viewport: { width: 390, height: 844 },
-    isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+  const context = await browser.newContext({ locale: 'pt-BR', viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

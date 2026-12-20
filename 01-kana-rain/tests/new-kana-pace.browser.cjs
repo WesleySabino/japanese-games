@@ -111,7 +111,7 @@ async function scope(){
   assert.equal(await page.evaluate(()=>JPData.words),undefined);assert.deepEqual(await page.evaluate(()=>KanaRain.capabilities.itemTypes),['kana']);
   checks.push({check:'removed modes remain unreachable even with explore URL and synthetic changes',pass:true});await page.close();
 }
-async function menuGeometry(page,label){
+async function menuGeometry(page,label,echoOnly=false){
   const layout=await page.evaluate(()=>{
     const rect=el=>{const box=el.getBoundingClientRect();return {left:box.left,right:box.right,top:box.top,bottom:box.bottom,width:box.width,height:box.height};};
     const welcome=document.querySelector('#welcome'),panel=document.querySelector('.session-selectors');
@@ -120,14 +120,16 @@ async function menuGeometry(page,label){
     welcome.scrollTop=50;welcome.scrollLeft=50;
     const scroll={width:welcome.scrollWidth,height:welcome.scrollHeight,clientWidth:welcome.clientWidth,clientHeight:welcome.clientHeight,top:welcome.scrollTop,left:welcome.scrollLeft};
     welcome.scrollTop=0;welcome.scrollLeft=0;
-    return {welcome:rect(welcome),panel:rect(panel),scroll,buttons:[...document.querySelectorAll('.main-menu .menu-button')].map(rect),
+    return {welcome:rect(welcome),panel:rect(panel),menu:rect(document.querySelector('.main-menu')),scroll,buttons:[...document.querySelectorAll('.main-menu .menu-button')].filter(el=>el.getClientRects().length).map(rect),
       flow:['.title-lockup','#chooseTutor','.main-menu','.session-selectors','#menuHint'].map(visible).filter(Boolean),
-      selects:[...panel.querySelectorAll('select')].map(el=>{const style=getComputedStyle(el);return {id:el.id,select:rect(el),label:rect(el.closest('label')),caption:rect(el.closest('label').querySelector('.setup-label')),textAlign:style.textAlign,textAlignLast:style.textAlignLast,paddingLeft:parseFloat(style.paddingLeft),paddingRight:parseFloat(style.paddingRight)};})};
+      selects:[...panel.querySelectorAll('select')].filter(el=>el.getClientRects().length).map(el=>{const style=getComputedStyle(el);return {id:el.id,select:rect(el),label:rect(el.closest('label')),caption:rect(el.closest('label').querySelector('.setup-label')),textAlign:style.textAlign,textAlignLast:style.textAlignLast,paddingLeft:parseFloat(style.paddingLeft),paddingRight:parseFloat(style.paddingRight)};})};
   });
   const {welcome,panel,scroll}=layout;
-  assert.equal(layout.buttons.length,4,label+' has all four main-menu options');
+  assert.equal(layout.buttons.length,echoOnly?3:4,label+' visible main-menu options');
+  assert.equal(layout.selects.length,echoOnly?0:1,label+' alphabet selector visibility');
+  const frame=echoOnly?layout.menu:panel;
   for(const button of layout.buttons)for(const edge of ['left','right','width']){
-    assert.ok(Math.abs(panel[edge]-button[edge])<=1,label+' alphabet frame shares the menu button '+edge+': '+JSON.stringify({panel,button}));
+    assert.ok(Math.abs(frame[edge]-button[edge])<=1,label+' frame shares the menu button '+edge+': '+JSON.stringify({panel,button}));
   }
   assert.ok(scroll.width<=scroll.clientWidth+1&&scroll.height<=scroll.clientHeight+1,label+' welcome content fits without its own scrollbar: '+JSON.stringify({scroll,flow:layout.flow,panel}));
   assert.equal(scroll.top,0,label+' welcome cannot scroll vertically');assert.equal(scroll.left,0,label+' welcome cannot scroll horizontally');
@@ -154,14 +156,19 @@ async function responsive(){
   for(const [width,height] of [[1916,908],[1533,726],[1920,900],[1920,1080],[1366,768],[1280,720],[1920,720],[1024,600],[1024,768],[768,1024],[390,844],[320,568],[844,390],[568,320]]){
     const page=await context({width,height}),label=width+'x'+height;await selected(page,'calm');
     const menu=await page.evaluate(()=>({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,scrollHeight:document.documentElement.scrollHeight}));assert.ok(menu.scrollWidth<=width+1);assert.ok(menu.scrollHeight<=height+1);
-    for(const id of ['mode','startBtn']){const rect=await page.locator('#'+id).boundingBox();assert.ok(rect&&rect.x>=-1&&rect.y>=-1&&rect.x+rect.width<=width+1&&rect.y+rect.height<=height+1,label+' '+id+' fits');}
+    const echoOnly=width<=750||height<500;
+    for(const id of (echoOnly?['echoBtn','chooseTutor']:['mode','startBtn'])){const rect=await page.locator('#'+id).boundingBox();assert.ok(rect&&rect.x>=-1&&rect.y>=-1&&rect.x+rect.width<=width+1&&rect.y+rect.height<=height+1,label+' '+id+' fits');}
     assert.equal(await page.locator('#mode option[value="kata"]').isEnabled(),true,'synthetic fixture includes unlocked Katakana');
-    for(const mode of ['hira','kata','journey']){await page.locator('#mode').selectOption(mode);await selected(page);await menuGeometry(page,label+' '+mode);}
+    if(echoOnly){
+      assert.equal(await page.isVisible('#mode'),false);
+      assert.equal(await page.isVisible('#startBtn'),false);
+      await menuGeometry(page,label,true);
+    }else for(const mode of ['hira','kata','journey']){await page.locator('#mode').selectOption(mode);await selected(page);await menuGeometry(page,label+' '+mode);}
     await screenshot(page,'single-default-'+label);await page.locator('#settingsBtn').click();
     await settingsWithoutSessionSetup(page);
     for(const id of ['saveSettings','closeSettings']){await page.locator('#'+id).scrollIntoViewIfNeeded();const rect=await page.locator('#'+id).boundingBox();assert.ok(rect&&rect.y>=-1&&rect.y+rect.height<=height+1,label+' '+id+' reachable');}
-    await page.locator('#closeSettings').click();await menuGeometry(page,label+' after closing settings');
-    checks.push({check:'welcome has no internal scroll; all three alphabet modes fit, fields are centered, menu texts do not overlap, settings closing controls remain reachable',label,pass:true});await page.close();
+    await page.locator('#closeSettings').click();await menuGeometry(page,label+' after closing settings',echoOnly);
+    checks.push({check:'welcome has no internal scroll; Echo alone on mobile or centered alphabet controls on desktop, menu texts do not overlap, settings closing controls remain reachable',label,pass:true});await page.close();
   }
 }
 

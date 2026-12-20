@@ -1,4 +1,4 @@
-const CACHE='kana-rain-v55-release-1.15.0';
+const CACHE='kana-rain-v56-release-1.15.1';
 const BASE=new URL('./',self.location.href);
 const url=p=>new URL(p,BASE).href;
 // The browser's HTTP cache can still contain the previous release at these URLs.

@@ -50,18 +50,42 @@ async function open(browser,cast,interceptPack){
   return page;
 }
 
+async function menu(page,echoOnly){
+  await page.waitForSelector('#welcome');
+  await page.waitForSelector('#startBtn',{state:echoOnly?'hidden':'visible'});
+  for(const selector of ['#echoBtn','#gardenBtn','#settingsBtn']){
+    assert.ok(await page.isVisible(selector),selector+' must remain accessible');
+  }
+  for(const selector of ['#startBtn','.session-selectors','#mode','#menuHint']){
+    assert.equal(await page.isVisible(selector),!echoOnly,selector+' belongs to reading mode');
+  }
+}
+
+async function enterEcho(page){
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#echoRain[open] #echoSetup');
+  assert.equal(await page.locator('.reading-only:visible').count(),0,'mobile menu and Echo omit reading copy');
+  await page.click('#echoExit');
+  await page.evaluate(()=>KanaRain.start());
+  assert.equal(await page.evaluate(()=>KanaRain.lifecycle.session),'idle','direct start cannot launch reading');
+  assert.equal(await page.isVisible('#echoRain'),false,'direct reading start is ignored');
+}
+
 async function tour(page,touch){
   const press=selector=>touch?page.tap(selector):page.click(selector);
   await press('#tourOpen');
-  await page.waitForSelector('#tourDialog[open] #tourReading');
+  await page.waitForSelector('#tourDialog[open]');
   if(touch){
-    await press('#tourFamily');
-    await press('#tourSound');
-  }else await page.fill('#tourAnswer','ka');
-  await page.waitForSelector('#tourReading.correct');
-  await press('#tourNext');
+    assert.equal(await page.isVisible('#tourReading'),false);
+    assert.equal(await page.textContent('#tourStep'),'Echo Rain');
+  }else{
+    await page.fill('#tourAnswer','ka');
+    await page.waitForSelector('#tourReading.correct');
+    await press('#tourNext');
+  }
   await page.waitForSelector('#tourListening');
   assert.equal(await page.isVisible('#tourReading'),false);
+  assert.equal(await page.textContent('#tourNext'),touch?'Listo':'Done');
   assert.ok(await page.locator('#tourListening [data-demo-sound]').evaluate(button=>button===document.activeElement));
   await press('#tourListening [data-demo-sound]');
   await page.waitForFunction(()=>KanaAudio.playing);
@@ -77,9 +101,30 @@ async function tour(page,touch){
 
 async function desktop(browser){
   const page=await open(browser,false);
+  await menu(page,false);
+  await page.setViewportSize({width:750,height:800});
+  await menu(page,true);
+  await enterEcho(page);
+  await page.setViewportSize({width:1280,height:800});
+  await menu(page,false);
+  await page.click('#helpBtn');
+  await page.waitForSelector('#helpDialog [data-copy="help.play"]');
+  await page.click('#closeHelp');
+  await page.click('#gardenBtn');
+  await page.waitForSelector('#progressDialog[open]');
+  await page.click('#closeGarden');
   assert.equal(await page.isDisabled('#chooseTutor'),true);
   await page.click('#settingsBtn');
   assert.equal(await page.isVisible('#settingsTutor'),false);
+  await page.click('#tourOpen');
+  await page.waitForSelector('#tourDialog[open] #tourReading');
+  await page.setViewportSize({width:750,height:800});
+  await page.waitForSelector('#tourListening');
+  assert.equal(await page.isVisible('#tourReading'),false,'a tutorial already open adapts to the smaller viewport');
+  await page.click('#tourNext');
+  await page.waitForSelector('#tourDialog',{state:'hidden'});
+  await page.setViewportSize({width:1280,height:800});
+  await page.waitForSelector('#startBtn');
   await tour(page,false);
   await page.click('#startBtn');
   await page.waitForSelector('#countdownOverlay #readingLesson');
@@ -92,11 +137,44 @@ async function desktop(browser){
   await page.click('#startBtn');
   await page.waitForSelector('#countdownOverlay');
   assert.equal(await page.isVisible('#readingLesson'),false,'reading example is shown on the first countdown only');
+
+  // Resizing cannot discard a live desktop run or allow a new one on the narrow layout.
+  await page.click('#skipCountdown');
+  await page.waitForFunction(()=>!!KanaRain.state.target);
+  await page.fill('#answer',await page.evaluate(()=>KanaRain.accepted(KanaRain.state.target.id)[0]));
+  await page.waitForFunction(()=>KanaRain.state.correct===1);
+  await page.setViewportSize({width:390,height:844});
+  await page.click('#pauseBtn');
+  await page.click('#finishBtn');
+  assert.equal(await page.isVisible('#againBtn'),false);
+  assert.equal(await page.isVisible('#reviewPracticeBtn'),false);
+  await page.click('#backBtn');
+  await menu(page,true);
+  await page.setViewportSize({width:1280,height:800});
+  await menu(page,false);
+  assert.equal(await page.evaluate(()=>Learner.attempts().length),1);
   await page.context().close();
 }
 
 async function mobile(browser){
   const page=await open(browser,true);
+  async function portrait(tutor){
+    const path=await page.locator('#chooseTutor .tutor-art').evaluate(async element=>{
+      const image=new Image();
+      image.src=getComputedStyle(element).backgroundImage.slice(5,-2);
+      await image.decode();
+      return new URL(image.src).pathname;
+    });
+    assert.equal(path,'/assets/echo/'+tutor+'-idle.webp');
+  }
+  await menu(page,true);
+  await portrait('shizuku');
+  await enterEcho(page);
+  await page.tap('#helpBtn');
+  await page.waitForSelector('#helpDialog[open] [data-copy="help.echo"]');
+  assert.equal(await page.locator('#helpDialog [data-copy]:visible').count(),1,'only Echo instructions are shown');
+  assert.equal(await page.isVisible('#helpTitle .reading-only'),false);
+  await page.tap('#closeHelp');
   const aoba='[data-choose-tutor="aoba"]',shizuku='[data-choose-tutor="shizuku"]';
   const tutor=()=>page.evaluate(()=>[KanaAudio.tutor,localStorage.getItem('kana-rain-tutor')]);
   await page.tap('#chooseTutor');
@@ -118,6 +196,7 @@ async function mobile(browser){
   assert.deepEqual(await tutor(),['aoba','aoba']);
   await page.reload();
   await page.waitForSelector('#chooseTutor:enabled');
+  await portrait('aoba');
   assert.deepEqual(await tutor(),['aoba','aoba']);
   await page.tap('#settingsBtn');
   await page.tap('#settingsTutor');
@@ -157,10 +236,10 @@ async function mobile(browser){
   await page.waitForSelector('#echoSetup');
   assert.equal(await page.isVisible('#echoLesson'),false,'starting a round dismisses the first listening example');
   await page.tap('#echoExit');
-  await page.tap('#startBtn');
-  await page.waitForSelector('#countdownOverlay #readingLesson');
-  assert.deepEqual(await page.locator('#readingLesson kbd').allTextContents(),['K','ka'],
-    'Echo leaves the touch reading example available');
+  await menu(page,true);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('kana-rain-tutorial-reading-v1')),null,
+    'Echo leaves the reading introduction available for desktop');
+  assert.equal(await page.evaluate(()=>Learner.attempts().length),0);
   await page.context().close();
 }
 

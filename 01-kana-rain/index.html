@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="kana-rain-version" content="1.15.0">
+  <meta name="kana-rain-version" content="1.15.1">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <meta name="theme-color" content="#102b2d">
   <meta name="description" content="Practice hiragana and katakana with falling kana, pronunciation audio, short sessions, and saved progress. Play Kana Rain free in your browser.">
@@ -66,7 +66,7 @@
   <link rel="stylesheet" href="/assets/nihongo-analytics.css">
   <script defer src="/assets/nihongo-analytics.js" data-app="rain" data-measurement-id="G-F69S8JDW5M"></script>
 </head>
-<body class="game-console is-menu" data-keyboard="false">
+<body class="game-console is-menu echo-only" data-keyboard="false">
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="icon-leaf" viewBox="0 0 24 24"><path d="M5 19C3 10 7 4 21 3c0 11-5 17-13 16M4 22 17 8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="icon-book" viewBox="0 0 24 24"><path d="M12 6C8 3 4 3 2 5v14c3-2 6-2 10 1 4-3 7-3 10-1V5c-2-2-6-2-10 1Zm0 0v14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
@@ -108,7 +108,7 @@
     <section id="welcome" class="title-screen" aria-label="Main menu">
       <div class="title-lockup">
         <h1 class="game-title"><span class="sr-only">Kana Rain</span></h1>
-        <p class="title-subtitle">A little rain. A little reading.</p>
+        <p class="title-subtitle"><span class="reading-only">A little rain. A little reading.</span><span class="echo-only-copy">Listen to the rain.</span></p>
       </div>
       <button id="chooseTutor" aria-haspopup="dialog" disabled>
         <span class="tutor-art" aria-hidden="true"></span>
@@ -172,7 +172,7 @@
           </select>
         </label>
         <button class="menu-button primary" id="echoStart"></button>
-        <small>Listening practice leaves reading progress unchanged.</small>
+        <small class="reading-only">Listening practice leaves reading progress unchanged.</small>
       </div>
     </div>
     <div id="echoPlay" hidden>
@@ -294,8 +294,8 @@
     </div>
   </dialog>
   <dialog id="helpDialog" class="game-dialog help-dialog" aria-labelledby="helpTitle">
-    <div class="dialog-panel"><div class="panel-heading"><h2 id="helpTitle">Read. Recall. Let it rain.</h2><button id="closeHelp" class="dialog-close" aria-label="Close instructions">×</button></div><p class="eyebrow">WELCOME TO THE GARDEN</p>
-      <p data-copy="help.echo"><b>Echo Rain</b> is a 45-second listening game. Tap anywhere in the matching lane or press 1, 2 or 3. Tap the speaker to listen again. Practice any set without changing your reading progress.</p>
+    <div class="dialog-panel"><div class="panel-heading"><h2 id="helpTitle"><span class="reading-only">Read. Recall. Let it rain.</span><span class="echo-only-copy">How to play</span></h2><button id="closeHelp" class="dialog-close" aria-label="Close instructions">×</button></div><p class="eyebrow">WELCOME TO THE GARDEN</p>
+      <p data-copy="help.echo"><b>Echo Rain</b> is a 45-second listening game. Tap anywhere in the matching lane or press 1, 2 or 3. Tap the speaker to listen again.</p>
       <p data-copy="help.intro">Start with Hiragana and type its sound: <b>あ → a</b>, <b>し → shi</b>. Correct answers submit automatically. Short answers such as <b>n</b> wait briefly for another letter; stop typing to accept, or press <kbd>Enter</kbd> immediately.</p>
       <p data-copy="help.play">Choose <b>Hiragana</b>, <b>Katakana</b> or <b>Journey (both)</b> on the main menu. Each session begins with a short countdown; choose <b>Skip countdown</b> when you are ready. You can answer any visible drop; the highlighted drop is the priority.</p>
       <p data-copy="help.hearts">Read the rain and follow your <b>correct answers, mistakes and expired drops</b>. Each accepted correct answer counts once, including corrections; each wrong submission counts once. Expiring a drop is counted separately and does not add another wrong answer. A regular run lasts <b>three minutes</b>, with <b>three hearts</b>. Rain speeds up as you answer correctly and eases off whenever a drop gets through. Every drop that reaches the ground costs one heart and clears any unfinished answer; losing all hearts ends the run.</p>

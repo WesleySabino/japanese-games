@@ -149,7 +149,12 @@ async function scenario(browser, mobile, old, candidate) {
     async function offlineReload() {
       await page.reload();
       await page.waitForFunction(() => window.KanaRain && KanaAudio.available && !!document.getElementById('echoBtn'));
-      assert.ok(await page.locator('#mode option[value=kata]').isEnabled());
+      if (mobile) {
+        assert.equal(await page.locator('#startBtn, #mode').filter({ visible: true }).count(), 0, 'reading stays hidden after the offline update');
+        assert.ok(await page.locator('#echoBtn').isVisible());
+      } else {
+        assert.ok(await page.locator('#mode option[value=kata]').isEnabled());
+      }
       return snapshot(page);
     }
     const firstLaunch = await offlineReload();
@@ -159,21 +164,28 @@ async function scenario(browser, mobile, old, candidate) {
     await press('#tutorConfirm');
     assert.equal(await page.evaluate(() => KanaAudio.tutor), 'aoba');
     await press('#echoBtn');
+    await page.selectOption('#echoSet', 'katakana');
     await press('#echoStart');
     await page.waitForFunction(() => document.getElementById('echoRain').dataset.pose === 'speak');
+    await press('#echoField button:first-child');
+    await page.locator('#echoField button:is(.caught, .wrong)').waitFor();
     await press('#echoPause');
     await press('#echoFinish');
     await press('#echoExit');
     assert.deepEqual(await snapshot(page), firstLaunch, 'listening never counts as reading');
-    await page.selectOption('#mode', 'kata');
-    await press('#startBtn');
-    const after = await answerOne();
-    assert.deepEqual(after.attemptLedger.slice(0, -1), before.attemptLedger, 'exactly one new answer');
-    assert.deepEqual(after.exposureLedger.slice(0, before.exposureLedger.length), before.exposureLedger);
-    assert.deepEqual(await offlineReload(), after, 'the offline reading answer and complete exposure history survive another reload');
+    if (mobile) {
+      assert.deepEqual(await offlineReload(), before, 'Echo and a second offline launch preserve the entire 1.14 reading history');
+    } else {
+      await page.selectOption('#mode', 'kata');
+      await press('#startBtn');
+      const after = await answerOne();
+      assert.deepEqual(after.attemptLedger.slice(0, -1), before.attemptLedger, 'exactly one new answer');
+      assert.deepEqual(after.exposureLedger.slice(0, before.exposureLedger.length), before.exposureLedger);
+      assert.deepEqual(await offlineReload(), after, 'the offline reading answer and complete exposure history survive another reload');
+    }
     assert.equal(await page.evaluate(() => KanaAudio.tutor), 'aoba');
     assert.deepEqual(errors, []);
-    console.log('PASS: 1.14.0 to ' + candidate.cache + ' on ' + (mobile ? 'touch' : 'desktop') + ', interrupted install, active old tab, offline upgrade, Echo and reading.');
+    console.log('PASS: 1.14.0 to ' + candidate.cache + ', interrupted install, active old tab, offline upgrade, ' + (mobile ? 'touch Echo only.' : 'desktop Echo and reading.'));
   } finally {
     await context.close();
     await new Promise(resolve => server.close(resolve));

@@ -22,6 +22,7 @@ const SEEDED = [
 
 async function open(viewport, mobile = true) {
   const ctx = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block' });
+  if (mobile) await require('./helpers/reading-context.cjs')(ctx);
   contexts.push(ctx);
   await ctx.addCookies([{ name: 'ng_analytics_consent', value: 'denied', url, sameSite: 'Lax' }]);
   await ctx.route('**/*', route => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : route.abort());
@@ -81,7 +82,7 @@ async function geometry() {
   for (const [width, height, minTravel] of SIZES) {
     const label = `${width}x${height}`, page = await open({ width, height });
     await play(page); await scene(page);
-    assert.equal(await page.locator('#keyboard').isVisible(), true, label + ' pad opens on a phone');
+    assert.equal(await page.locator('#keyboard').isVisible(), true, label + ' pad opens for touch reading');
     const family = await layout(page);
     assert.ok(family.page.width <= width + 1 && family.page.height <= height + 1 && family.page.scrollY === 0, label + ' no page scroll');
     assert.equal(family.inputMode, 'none'); assert.equal(family.answerFocused, false, label + ' the answer field is not focused, so no native keyboard opens');
@@ -224,7 +225,7 @@ async function desktop() {
   await geometry(); await interaction(); await desktop();
   assert.deepEqual(errors, []);
   fs.writeFileSync(path.join(out, 'verification.json'), JSON.stringify({ verifiedAt: new Date().toISOString(), syntheticProgress: true, externalRequests: 'blocked', checks, errors }, null, 2) + '\n');
-  console.log('PASS: sound pad; ' + checks.length + ' checks across ' + SIZES.length + ' phone sizes and desktop, zero page errors.');
+  console.log('PASS: sound pad; ' + checks.length + ' checks across ' + SIZES.length + ' compact reading layouts and desktop, zero page errors.');
 })().catch(error => { console.error(error); process.exitCode = 1; }).finally(async () => {
   for (const ctx of contexts) await ctx.close().catch(() => {});
   if (browser) await browser.close();

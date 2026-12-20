@@ -10,6 +10,15 @@
   let savedTutor, onConfirm, voiceTimer, mobile;
   let previewRequest = 0;
 
+  // Coarse pointers include phones in landscape and large touch tablets.
+  const echoOnly = root.matchMedia('(max-width: 750px), (pointer: coarse)');
+  function syncModes() {
+    document.body.classList.toggle('echo-only',echoOnly.matches);
+    if (echoOnly.matches && tour.open && !$('tourReading').hidden) tourPage(true);
+  }
+  syncModes();
+  echoOnly.addEventListener('change',syncModes);
+
   function read(key) {
     try { return localStorage.getItem(key) ?? local.get(key); }
     catch { return local.get(key); }
@@ -19,7 +28,9 @@
     try { localStorage.setItem(key,value); } catch { /* Session only. */ }
   }
   function art(tutor,pose) {
-    return 'url("assets/echo/'+tutor+'-'+pose+'.webp")';
+    // Source CSS lives in src/, while the production stylesheet is inline.
+    const url = new URL('assets/echo/'+tutor+'-'+pose+'.webp',document.baseURI);
+    return 'url("'+url.href+'")';
   }
   function renderTutor() {
     const name = tutorName(audio.tutor);
@@ -115,7 +126,7 @@
     save('kana-rain-tutorial-echo-v1','1');
   }
   function tourPage(listening) {
-    $('tourStep').textContent = listening ? '2 / 2   ·   Echo Rain' : '1 / 2   ·   '+tr('Enter the Garden');
+    $('tourStep').textContent = echoOnly.matches ? 'Echo Rain' : listening ? '2 / 2   ·   Echo Rain' : '1 / 2   ·   '+tr('Enter the Garden');
     $('tourReading').hidden = listening;
     $('tourListening').hidden = !listening;
     $('tourNext').textContent = tr(listening ? 'Done' : 'Next');
@@ -185,9 +196,10 @@
     bindExample(example);
     bindExample($('echoLesson'));
     $('tourOpen').onclick = () => {
-      tourPage(false);
+      tourPage(echoOnly.matches);
       tour.showModal();
-      if (!$('tourAnswer').hidden) $('tourAnswer').focus();
+      if (echoOnly.matches) $('tourListening').querySelector('button:enabled').focus();
+      else if (!$('tourAnswer').hidden) $('tourAnswer').focus();
     };
     $('tourFamily').onclick = () => {
       $('tourSound').disabled = false;
@@ -205,5 +217,5 @@
     $('tourSkip').onclick = () => tour.close();
     tour.onclose = () => audio.stop();
   }
-  root.KanaMenu = {install,openTutor,readingIntro,echoIntro,playedEcho};
+  root.KanaMenu = {install,openTutor,readingIntro,echoIntro,playedEcho,get echoOnly(){return echoOnly.matches;}};
 })(window);

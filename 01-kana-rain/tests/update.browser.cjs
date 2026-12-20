@@ -114,7 +114,8 @@ async function ready(page) {
   await page.evaluate(() => KanaAudio.ready);
   assert.equal(await page.evaluate(() => KanaAudio.available), true, 'audio lookup loads');
   assert.equal(await page.locator('#welcome').isVisible(), true);
-  assert.equal(await page.locator('#mode option[value=kata]').isEnabled(), true, 'earned Katakana stays unlocked');
+  assert.equal(await page.evaluate(() => Learner.gameData('kana-rain').katakanaUnlocked), true, 'earned Katakana stays unlocked');
+  if (await page.locator('#mode').isVisible()) assert.ok(await page.locator('#mode option[value=kata]').isEnabled());
 }
 async function snapshot(page) {
   // Observe the app's own completed saves. Forcing flush here would hide autosave regressions.
@@ -212,6 +213,26 @@ async function playOne(page, mobile, mode) {
   assert.equal(answer.itemId, target.id); assert.equal(answer.correct, true); assert.equal(answer.inputMethod, mobile ? 'composer' : 'typing');
   return after;
 }
+async function playEcho(page) {
+  assert.equal(await page.locator('#startBtn, #mode').filter({ visible: true }).count(), 0, 'no reading controls on phones');
+  // The historical fixture is muted. Exercise a real settings write, then compare the complete save across listening.
+  await page.tap('#soundBtn');
+  const enabled = await snapshot(page);
+  assert.equal(enabled.games['kana-rain'].sound, true);
+  await page.tap('#echoBtn');
+  await page.tap('#echoStart');
+  await page.locator('#echoRain[data-pose="speak"]').waitFor();
+  await page.locator('#echoField button').first().tap();
+  await page.locator('#echoField button:is(.caught, .wrong)').waitFor();
+  await page.tap('#echoPause');
+  await page.tap('#echoFinish');
+  await page.tap('#echoExit');
+  assert.deepEqual(await snapshot(page), enabled, 'Echo does not change reading progress');
+  await page.tap('#soundBtn');
+  const restored = await snapshot(page);
+  assert.equal(restored.games['kana-rain'].sound, false);
+  return restored;
+}
 async function offline(page, context, release, mobile, name, before) {
   networkDown = true; await context.setOffline(true);
   const requestCount = requests.length, deliveredBefore = requests.filter(r => r.delivered).length;
@@ -227,7 +248,7 @@ async function offline(page, context, release, mobile, name, before) {
     finally { await context.close(); }
   });
   assert.ok(audio.bytes > 1000 && audio.duration > 0, 'cached MP3 actually decodes offline');
-  const saved = await playOne(page, mobile, 'hira');
+  const saved = mobile && release === candidate ? await playEcho(page) : await playOne(page, mobile, 'hira');
   await page.screenshot({ path: path.join(out, name + '-offline.png') });
   await page.reload(); await ready(page); preserved(saved, await snapshot(page));
   assert.equal(requests.filter(r => r.delivered).length, deliveredBefore, 'server delivers no bytes during offline reload/navigation/play');
@@ -261,9 +282,14 @@ async function scenario(mobile, interrupted = false) {
     assert.ok(!(await page.evaluate(() => caches.keys())).includes(old.cache), 'obsolete game cache removed only after successful update');
     await page.screenshot({ path: path.join(out, name + '-updated.png') });
     check(name + ': activated candidate retains historical data and exact new cached files', { to: candidate.version, ...cache });
-    const online = await playOne(page, mobile, 'kata');
+    const online = mobile ? await playEcho(page) : await playOne(page, false, 'kata');
     await offline(page, context, candidate, mobile, name, online);
-    preserved(seed, await snapshot(page), false);
+    const final = await snapshot(page);
+    preserved(seed, final, false);
+    if (mobile) {
+      preserved(beforeActivation, final);
+      assert.deepEqual(final.exposureLedger, beforeActivation.exposureLedger, 'Echo adds no reading exposures online or offline');
+    }
   } catch (error) {
     await page.screenshot({ path: path.join(out, name + '-failure.png') }).catch(() => {});
     throw error;

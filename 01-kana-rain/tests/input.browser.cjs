@@ -8,6 +8,7 @@ async function checkPrefixInput(browser, baseUrl, { baseline = false } = {}) {
   const checks = [], errors = [];
   for (const mobile of [false, true]) {
     const context = await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1440, height: 900 }, isMobile: mobile, hasTouch: mobile });
+    if (mobile) await require('./helpers/reading-context.cjs')(context);
     await context.addCookies([{ name: 'ng_analytics_consent', value: 'denied', url: baseUrl, sameSite: 'Lax' }]);
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));

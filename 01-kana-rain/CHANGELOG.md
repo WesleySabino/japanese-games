@@ -1,5 +1,11 @@
 # Kana Rain releases
 
+## 1.15.1 — 2026-12-20
+
+- Phones and tablets now offer only Echo Rain. The menu, Enter shortcut, quick tutorial, Help and About all follow the same rule.
+- Both games remain available on desktop. Existing gardens, tutor choices, reading history and unlocks are preserved.
+- Fixed missing tutor portraits when previewing the game from source.
+
 ## 1.15.0 — 2026-12-19
 
 - Added Echo Rain, a 45-second listening game with three full-height lanes, five practice sets, sound replay and delayed retries. Listening scores stay separate from reading progress.

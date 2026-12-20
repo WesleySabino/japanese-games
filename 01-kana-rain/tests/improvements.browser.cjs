@@ -12,6 +12,7 @@ const checks = [], errors = [], contexts = [];
 let browser, server;
 async function context(viewport, denied = false) {
   const ctx = await browser.newContext({ viewport, isMobile: viewport.width < 500, hasTouch: viewport.width < 500, serviceWorkers: 'block' });
+  if (viewport.width <= 750) await require('./helpers/reading-context.cjs')(ctx);
   contexts.push(ctx);
   await ctx.addCookies([{ name: 'ng_analytics_consent', value: 'denied', url, sameSite: 'Lax' }]);
   await ctx.route('**/*', route => {

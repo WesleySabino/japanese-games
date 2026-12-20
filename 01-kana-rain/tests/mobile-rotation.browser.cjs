@@ -16,7 +16,7 @@ async function resize(page,width,height) {
     const world = document.querySelector('.game-world');
     return world.clientWidth===w && Math.abs(world.clientHeight-h)<1;
   },[width,height]);
-  // The dock resizes on the next frame and the playfield follows it.
+  // Allow layout and the playfield to settle after rotation.
   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())))));
 }
 
@@ -31,6 +31,14 @@ async function checkControls(page,selectors) {
     return [];
   }),selectors);
   assert.deepEqual(issues,[],'each control must stay visible and tappable after rotation');
+}
+
+async function checkMenu(page) {
+  await page.waitForSelector('#welcome');
+  await checkControls(page,['#chooseTutor','#echoBtn','#gardenBtn','#settingsBtn','#soundBtn','#helpBtn']);
+  for (const selector of ['#startBtn','.session-selectors','#mode','#menuHint']) {
+    assert.equal(await page.isVisible(selector),false,selector+' must stay hidden on touch devices');
+  }
 }
 
 async function run() {
@@ -55,7 +63,11 @@ async function run() {
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto(origin.href);
   await page.waitForSelector('#chooseTutor:enabled');
-  await checkControls(page,['#chooseTutor','#echoBtn','#startBtn','#mode','#soundBtn','#helpBtn']);
+  await checkMenu(page);
+  const reading = () => page.evaluate(()=>({
+    attempts:Learner.attempts(),exposures:Learner.exposures(),items:Learner.all(),session:KanaRain.lifecycle.session
+  }));
+  const before = await reading();
   await page.evaluate(()=>{
     const play = KanaAudio.playEcho;
     window.started = [];
@@ -69,7 +81,9 @@ async function run() {
   await resize(page,912,456);
   await checkControls(page,['#tutorConfirm','#tutorCancel']);
   await page.tap('#tutorCancel');
+  await checkMenu(page);
   await resize(page,568,320);
+  await checkMenu(page);
   await page.tap('#echoBtn');
   await checkControls(page,['#echoExit','#echoTutor','#echoStart','#echoSet']);
   await page.tap('#echoStart');
@@ -93,37 +107,39 @@ async function run() {
   await resize(page,568,320);
   await checkControls(page,['#echoAgain','#echoChange','#echoExit']);
   await page.tap('#echoExit');
+  await checkMenu(page);
   await page.tap('#echoBtn');
   await page.waitForSelector('#echoSetup');
   assert.equal(await page.evaluate(()=>KanaAudio.state),'idle');
   await page.tap('#echoExit');
+  assert.deepEqual(await reading(),before,'playing Echo across rotations leaves reading progress untouched');
 
-  // At these widths a stale 570px dock cap used to put the sound control on top of the keyboard toggle.
+  // A tablet or a landscape phone can be wider than the desktop breakpoint.
   await resize(page,640,960);
-  await page.tap('#startBtn');
-  await page.tap('#skipCountdown');
-  await checkControls(page,['#soundBtn','#progressBtn','#listenBtn','#keyboardBtn','#pauseBtn']);
-  await page.tap('#keyboardBtn');
-  await page.waitForSelector('#keyboard',{state:'hidden'});
-  assert.equal(await page.evaluate(()=>KanaAudio.enabled),true);
-  await page.tap('#keyboardBtn');
-  await page.waitForSelector('#keyboard');
-  const key = await page.evaluate(()=>KanaRain.padPath(KanaRain.state.target.id));
-  await page.waitForTimeout(100); // allow the pad's tap guard to expire
-  await page.tap('[data-family="'+key.family+'"]');
+  await checkMenu(page);
+  await page.tap('#gardenBtn');
+  await page.waitForSelector('#progressDialog[open] #masteryMap');
   await resize(page,844,390);
-  const slot = '[data-slot="'+key.slot+'"]';
-  await checkControls(page,[slot,'#pauseBtn','#keyboardBtn']);
-  await page.tap(slot);
-  await page.waitForFunction(()=>KanaRain.state.correct===1);
-  await page.tap('#pauseBtn');
+  await checkControls(page,['#closeGarden','[data-script="hiragana"]','#masteryMap [data-kana="あ"]']);
+  await page.tap('#masteryMap [data-kana="あ"]');
+  await page.waitForFunction(()=>KanaAudio.playing);
+  await page.tap('#closeGarden');
+  await checkMenu(page);
+  await page.tap('#settingsBtn');
+  await page.waitForSelector('#settingsDialog[open]');
   await resize(page,390,844);
-  await page.tap('#finishBtn');
-  await page.tap('#backBtn');
-  await page.waitForSelector('#welcome');
-  assert.equal(await page.evaluate(()=>Learner.attempts().length),1);
+  await checkControls(page,['#closeSettings','#tourOpen','#settingsTutor']);
+  await page.tap('#closeSettings');
+  await checkMenu(page);
+  await resize(page,1024,768);
+  await checkMenu(page);
+  await page.tap('#echoBtn');
+  await checkControls(page,['#echoExit','#echoTutor','#echoStart','#echoSet']);
+  await page.tap('#echoExit');
+  assert.equal(await page.evaluate(()=>KanaAudio.state),'idle');
+  assert.equal(await page.evaluate(()=>Learner.attempts().length),0);
   assert.deepEqual(errors,[]);
-  console.log('PASS: touch targets, reduced motion, rotation, Echo pause and re-entry, and a two-tap reading answer across orientations.');
+  console.log('PASS: Echo-only touch menu, reduced motion, rotation, pause and re-entry, Garden and Settings.');
 }
 
 run().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{

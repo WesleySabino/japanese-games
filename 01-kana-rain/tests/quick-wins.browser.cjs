@@ -59,6 +59,7 @@ async function fixture(sound = false, rows = 6) {
 async function open(viewport, { mobile = viewport.width < 700, sound = false, rows = 6, unavailable = false } = {}) {
   const saved = await fixture(sound, rows);
   const context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, serviceWorkers: 'block', acceptDownloads: true });
+  if (mobile) await require('./helpers/reading-context.cjs')(context);
   liveContexts.add(context); report.contextsOpened++;
   await context.addCookies([{ name: 'ng_analytics_consent', value: 'denied', url: origin, sameSite: 'Lax' }]);
   await context.route('**/*', route => {

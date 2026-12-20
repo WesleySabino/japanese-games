@@ -6,13 +6,15 @@ available under the [MIT License](../LICENSE); audio and music keep their
 [separate notices](../THIRD_PARTY_NOTICES.md).
 [Contributions are welcome](../CONTRIBUTING.md).
 
-**Release 1.15.0 · 19 December 2026.** See [release history](CHANGELOG.md).
+**Release 1.15.1 · 20 December 2026.** See [release history](CHANGELOG.md).
 
 ## Your first game
 
-The reading countdown shows how to read a drop and enter its sound. On a phone, tap the sound family and then the reading. Echo Rain offers a practice question on its setup screen. Tap the speaker to hear a sample and choose the matching drop. You can skip either example by starting the round.
+On phones and tablets, **Echo Rain** is the only game. Choose a tutor, tap the speaker to hear a sample and tap the matching drop. You can still open **My Kana Garden** to see or export your progress.
 
-Use **Settings → Quick tutorial** to try both examples again. They never change your score or progress. Muted games show a written pronunciation for the listening exercise.
+On desktop, choose **Echo Rain** to listen or **Enter the Garden** to read. The first reading countdown shows how to type the sound of a drop.
+
+Open **Settings → Quick tutorial** to practice the games available on your device. The examples leave your score and progress unchanged. Muted games show a written pronunciation for the listening exercise.
 
 ## Echo Rain
 
@@ -20,17 +22,17 @@ Choose **Echo Rain** on the title screen or open [the listening game](http://127
 
 Try the first 15 hiragana, vowels alone, either complete script or all 208 kana. Each wave has one possible answer. Missed sounds come back after two other prompts. A correction earns a catch, and a first-try catch builds a streak. Listening results last for one run and leave reading records and unlocks unchanged.
 
-Shizuku and Aoba use prerecorded, AI-generated Japanese voices. Tap the portrait on the main menu or Echo Rain setup screen, or choose **Settings → Change tutor**. Tap either portrait to hear the voice, then confirm your choice for both games. Closing the picker cancels a preview. Look for Aoba’s leaf pin in the two scenes after a round.
+Shizuku and Aoba use prerecorded, AI-generated Japanese voices. Tap the portrait on the main menu or Echo Rain setup screen, or choose **Settings → Change tutor**. Tap either portrait to hear the voice, then confirm your choice. Closing the picker cancels a preview. Look for Aoba’s leaf pin in the two scenes after a round.
 
 Session and import phases now have explicit transitions. Hidden-tab resumes stay paused, panels retain their return destination, unfinished IME composition clears between sessions, and cancelled audio/import work cannot affect a later screen. The [state-machine map](STATE_MACHINES.md) records the runtime workflows, their owners and regression checks.
 
-The production build packages the current game code and styles atomically with its document. Installed shell files are served from one complete cache generation; an interrupted update keeps the prior generation. Frozen public compatibility assets let supported older cached documents finish loading without executing mismatched current code. Progress storage is unchanged. The alphabet selector now aligns with the main-menu buttons at every breakpoint.
+The production build packages the current game code and styles atomically with its document. Installed shell files are served from one complete cache generation; an interrupted update keeps the prior generation. Frozen public compatibility assets let supported older cached documents finish loading without executing mismatched current code. Progress storage is unchanged. The desktop alphabet selector aligns with the main-menu buttons.
 
 Queued saves share a consolidation while every caller still journals immediately; private snapshots use independent tree copies instead of another JSON round trip. Reduced effects also removes moving filters/backdrop blurs and avoids creating hidden splash/ripple nodes. Storage keys, schema, history, progression, normal visuals and audio are retained. Run `pnpm test:smoother-saving` after `pnpm build` for native single-commit, large-history two-tab/close and reduced-effects regressions.
 
-Kana Rain is a small HTML/CSS/JavaScript arcade game: read a falling kana, type its sound, and keep the rain clear. Katakana opens after hiragana and is answered the same way. Hiragana and Katakana are the only playable alphabets. Controls, instructions and feedback follow the browser language in English, Spanish or Portuguese. The Japanese reading content stays the same.
+Kana Rain is a small HTML/CSS/JavaScript arcade game. In the desktop reading game, read a falling kana, type its sound and keep the rain clear. Katakana opens after hiragana and is answered the same way. Hiragana and Katakana are the only playable alphabets. Controls, instructions and feedback follow the browser language in English, Spanish or Portuguese. The Japanese reading content stays the same.
 
-## Journey — both alphabets
+## Journey — both alphabets on desktop
 
 The third alphabet choice, **Journey (both)**, starts with Hiragana, switches to Katakana in the same session after Hiragana completion, then interleaves both scripts after the five Katakana vowels reach the existing readiness rule (two correct first answers and 85% first-answer accuracy). Existing Katakana access is honored. Mixed access is an earned, additive flag; later mistakes do not relock it. Both alphabets keep their original histories, row unlocks, readings, input controls, shared failure pause and script-appropriate longer brake. Separate Hiragana and Katakana modes remain available.
 
@@ -75,9 +77,9 @@ Open http://127.0.0.1:4173/. A different port can be supplied through `PORT`. No
 - Complete typed answers submit automatically. Ambiguous prefixes such as `n` wait 300 ms of active play for another letter; stop typing to accept, or press Enter immediately. Continuing cancels the pending match. An exact answer entered before the waterline is protected during this short wait.
 - Start or resume with a skippable three-second countdown. Escape or the Pause button pauses; leaving the tab pauses automatically. Opening a menu during play pauses and closing it resumes; opening one from Pause returns to Pause. Ordinary pauses retain partial input.
 - A danger badge and pond cue warn of imminent expirations. Heart loss, streaks of 5/10/20 and row unlocks have visual cues and optional sounds. Reduced effects preserves gameplay while calming decorative motion.
-- Phone play opens the **sound pad** automatically: tap one of 15 fixed sound families (Vowels, K, S/SH, T/CH/TS, N, H/F, M, Y, R, W, G, Z/J, D, B, P), then the sound, which replaces the families in the same box — し and シ are S/SH → shi, しゃ is S/SH → sha, ん is N → n. All 208 forms take two taps, and a katakana uses its hiragana partner's cell. Slots never move and never depend on the falling kana. A composition submits at once (no `n` wait); one that matches no drop is a mistake for the drop highlighted when it began. The exact cell settles homophones (じ/ぢ, ず/づ, お/を), while the same sound still answers a lone homophone, as typing does. ‹ Back cancels a family; a drop expiring clears an unfinished composition; pausing keeps it.
-- Phone portrait uses a compact status row and keeps listen, garden and sound beside the input. The pad uses two family rows when its actual width allows 36 px touch targets, otherwise three. Phone drops have 60% of their earlier width and height; the larger falling path leaves the normalized rain timing, adaptive curve and learning rules unchanged.
-- In portrait the pad sits under the rain; in short landscape it sits beside it. On a phone the answer field is never focused while the pad is open, so the native keyboard opens only through the keyboard button. Physical keyboards keep working everywhere, and desktop starts with typing (the pad stays available). Safe areas and rotation are preserved without page scrolling; rotation keeps normalized drop progress.
+- The keyboard button opens the **sound pad**. Tap one of 15 fixed sound families (Vowels, K, S/SH, T/CH/TS, N, H/F, M, Y, R, W, G, Z/J, D, B, P), then the sound, which replaces the families in the same box — し and シ are S/SH → shi, しゃ is S/SH → sha, ん is N → n. All 208 forms take two taps, and a katakana uses its hiragana partner's cell. Slots never move and never depend on the falling kana. A composition submits at once (no `n` wait); one that matches no drop is a mistake for the drop highlighted when it began. The exact cell settles homophones (じ/ぢ, ず/づ, お/を), while the same sound still answers a lone homophone, as typing does. ‹ Back cancels a family; a drop expiring clears an unfinished composition; pausing keeps it.
+- A reading session resized to portrait uses a compact status row and keeps listen, garden and sound beside the input. The pad uses two family rows when its actual width allows 36 px touch targets, otherwise three. Compact drops have 60% of their earlier width and height; the larger falling path leaves the normalized rain timing, adaptive curve and learning rules unchanged.
+- In portrait the pad sits under the rain; in short landscape it sits beside it. Desktop starts with typing and the pad remains available throughout a session. Safe areas and rotation are preserved without page scrolling; rotation keeps normalized drop progress.
 
 ## New-kana recovery
 
@@ -152,11 +154,11 @@ pnpm test:mixed-version-storage
 pnpm test:import
 ```
 
-Browser suites use isolated profiles and temporary localhost servers. The sound-pad suite measures fall distance, dock size and touch targets at eight phone sizes, and checks quick taps, ignored bounces, cancelled slides, stable slots, correction and evidence labels. `test:katakana-bridge` checks the hiragana completion gate, retained legacy access, katakana typing on desktop and the pad on phones, hiragana-partner hints and corrections, continued introductions in the same run and the evidence labels. The suites also check all three recovery profiles, three hearts, common acceleration, countdowns, input, pause/resume, results, focused review, touch layouts, row progression, offline audio and saved data. Title-menu checks cover 11 viewport sizes, centered fields, no internal scrolling and separated hints. Generated reports/screenshots stay in ignored test artifacts.
+Browser suites use isolated profiles and temporary localhost servers. The sound-pad suite measures fall distance, dock size and touch targets at eight compact sizes, and checks quick taps, ignored bounces, cancelled slides, stable slots, correction and evidence labels. `test:katakana-bridge` checks the hiragana completion gate, retained legacy access, katakana typing and the pad on compact layouts, hiragana-partner hints and corrections, continued introductions in the same run and the evidence labels. The suites also check all three recovery profiles, three hearts, common acceleration, countdowns, input, pause/resume, results, focused review, touch layouts, row progression, offline audio and saved data. Title-menu checks cover 14 viewport sizes, centered fields, no internal scrolling and separated hints. Generated reports/screenshots stay in ignored test artifacts.
 
-`test:quick-wins` checks the built `dist/` after `pnpm build`: results actions on phones and desktop, keyboard and touch focus through both pad stages, synchronized sound controls, and reload of synthetic saved progress. Keyboard/assistive activation moves focus from a family to its first enabled sound; Back or an answer returns to that family. Pointer/touch activation does not force a new focus target or open the native keyboard.
+`test:quick-wins` checks the built `dist/` after `pnpm build`: results actions at compact and desktop sizes, keyboard and touch focus through both pad stages, synchronized sound controls, and reload of synthetic saved progress. Keyboard/assistive activation moves focus from a family to its first enabled sound; Back or an answer returns to that family. Pointer/touch activation does not force a new focus target or open the native keyboard.
 
-`test:update-1.14` exercises an in-progress update from the previous production build on desktop and touch. It checks the last answer in an old tab, an interrupted audio download, recovery, both storage backends and the new offline cast.
+`test:update-1.14` exercises an in-progress update from 1.14 on desktop and touch. It checks the last answer in an old tab, an interrupted audio download, recovery, both storage backends and the new offline cast.
 
 `test:update` installs the pinned 1.10.1 production build, creates real browser saves from synthetic history and switches the same localhost origin to the validated candidate build. Desktop and phone scenarios verify exact historical evidence, rows, brakes, preferences and both storage backends after activation/reload, online play, offline play/audio/navigation and reconnect. An interrupted audio download must leave the old version playable offline; retry must finish the upgrade without losing intervening answers. Service workers are deliberately enabled only in the disposable test contexts. Historical payload provenance is in [the fixture README](tests/fixtures/releases/README.md); coverage and remaining limits are in [TESTING](TESTING.md).
 

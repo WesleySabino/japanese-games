@@ -1068,11 +1068,13 @@ body[data-tutor=aoba] #chooseTutor .tutor-art,[data-choose-tutor=aoba] .tutor-ar
 .name-ribbon .tutor-choice { color:#ebcc8a; font-size:.8em }
 @keyframes garden-appear { from { opacity:0; transform:translateY(7px) } }
 @keyframes garden-breathe { 50% { transform:rotate(-1deg) scale(1.018) } }
-@media (max-width:750px), (pointer:coarse) {
-  .main-menu #echoBtn { order:-1; --paper-art:var(--reading); --color:var(--ink); --small:var(--caption) }
-  .main-menu #startBtn { --paper-art:var(--listening); --color:var(--ivory); --small:var(--gold-bright) }
-  #menuHint { display:none }
-}
+/* Reading sessions started on a wide screen can finish after resizing. */
+body:not(.echo-only) .echo-only-copy,
+.echo-only .reading-only,
+.echo-only #welcome :is(#startBtn,.session-selectors,#menuHint),
+.echo-only #helpDialog [data-copy]:not([data-copy="help.echo"]),
+.echo-only #results :is(#againBtn,#reviewPracticeBtn) { display:none }
+.echo-only .main-menu #echoBtn { --paper-art:var(--reading); --color:var(--ink); --small:var(--caption) }
 @media (max-width:750px) and (min-height:511px), (orientation:portrait) and (min-width:751px) {
   .garden-scene { background-image:url('../assets/echo/garden.webp'); background-size:cover }
   #welcome { --menu-width:min(91cqw,410px); --row:clamp(47px,7.6cqh,67px); --gap:clamp(4px,1cqh,10px);
@@ -1132,6 +1134,15 @@ body[data-tutor=aoba] #chooseTutor .tutor-art,[data-choose-tutor=aoba] .tutor-ar
   .is-menu .utility-controls { flex-direction:column; right:5px; top:7px; gap:6px }
   .is-menu .utility-controls .hud-button { width:44px; height:44px }
   .is-menu .world-status { display:none }
+}
+
+@media (min-height:536px) and (max-width:750px), (orientation:portrait) and (min-width:751px) {
+  .echo-only #welcome { --gap:clamp(7px,1.5cqh,16px); --row:clamp(50px,8.5cqh,72px) }
+  .echo-only #chooseTutor { margin-bottom:3cqh }
+  .echo-only #chooseTutor .tutor-art { width:min(51cqw,25cqh,244px) }
+}
+@media (max-height:510px) and (min-width:480px) {
+  .echo-only #welcome { --gap:clamp(6px,2.6cqh,13px); --row:clamp(46px,16cqh,66px) }
 }
 
 /* Garden panels share the brushed paper and brass of the main menu. */

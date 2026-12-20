@@ -134,7 +134,9 @@ async function exerciseResponsiveMatrix(errors,sizes=[[320,568],[360,640],[390,8
     const label=width+'×'+height;
     await page.setViewportSize({width,height});await page.goto('http://127.0.0.1:4180');await page.waitForFunction(()=>window.KanaRain);
     await assertWholeViewport(page,label+' menu');
-    for(const id of ['startBtn','gardenBtn','settingsBtn','mode'])await assertInViewport(page,'#'+id,label+' menu '+id);
+    for(const id of ['echoBtn','gardenBtn','settingsBtn','chooseTutor'])await assertInViewport(page,'#'+id,label+' menu '+id);
+    for(const id of ['startBtn','mode','menuHint'])assert.equal(await page.isVisible('#'+id),false,label+' reading hidden');
+    await page.tap('#echoBtn');await page.waitForSelector('#echoSetup');await page.tap('#echoExit');
     if(width===320)await screenshot(page,'smallest-portrait-menu');
     if(width===568)await screenshot(page,'smallest-landscape-menu');
     await page.locator('#settingsBtn').tap();await assertPanelFits(page,'settingsDialog','closeSettings',label+' settings');
@@ -143,6 +145,21 @@ async function exerciseResponsiveMatrix(errors,sizes=[[320,568],[360,640],[390,8
     if(width===320)await screenshot(page,'smallest-portrait-progress');
     await page.locator('#returnGarden').tap();
     await page.locator('#helpBtn').tap();await assertPanelFits(page,'helpDialog','closeHelp',label+' help');await page.locator('#closeHelp').tap();
+  }
+  await context.close();
+  await exerciseCompactReading(errors,sizes);
+}
+async function compactReadingContext(viewport){
+  const context=await gameContext({viewport,isMobile:true,hasTouch:true});
+  await require('./helpers/reading-context.cjs')(context);
+  return context;
+}
+async function exerciseCompactReading(errors,sizes){
+  const context=await compactReadingContext({width:320,height:568}),page=await context.newPage();
+  page.on('pageerror',e=>errors.push(e.message));
+  for(const [width,height] of sizes){
+    const label=width+'×'+height+' reading';
+    await page.setViewportSize({width,height});await page.goto('http://127.0.0.1:4180');await page.waitForFunction(()=>window.KanaRain);
     await page.locator('#startBtn').tap();await readyToPlay(page);await page.waitForFunction(()=>KanaRain.state.drops.length>0);
     if(!await page.locator('#keyboard').isVisible())await page.locator('#keyboardBtn').tap();
     await assertGameFits(page,label+' playing');
@@ -167,7 +184,7 @@ async function exerciseResponsiveMatrix(errors,sizes=[[320,568],[360,640],[390,8
   await context.close();
 }
 async function exerciseStableInput(errors){
-  const context=await gameContext({viewport:{width:320,height:568},isMobile:true,hasTouch:true}),page=await context.newPage();
+  const context=await compactReadingContext({width:320,height:568}),page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));
   for(const [width,height] of [[320,568],[568,320]]){
     const label=width+'×'+height+' fixed answer formats';
@@ -547,7 +564,7 @@ async function exerciseDesktopResults(errors){
   assert.ok(await page.evaluate(()=>!!window.KanaMusic),'the offline shell includes the menu music');
   assert.ok(await page.evaluate(async()=>{const r=await fetch('kana-audio-bundle/audio/a.mp3');return r.ok&&(await r.arrayBuffer()).byteLength>1000;}));
   await context.setOffline(false);
-  const mobileContext=await gameContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  const mobileContext=await compactReadingContext({width:390,height:844});
   const mobile=await mobileContext.newPage();mobile.on('pageerror',e=>errors.push(e.message));
   await mobile.goto('http://127.0.0.1:4180');await mobile.waitForFunction(()=>window.KanaRain);
   await assertWholeViewport(mobile,'Mobile title');await screenshot(mobile,'mobile');

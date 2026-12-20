@@ -2,6 +2,13 @@
 
 Este é o plano de trabalho atual. Quando uma proposta for entregue, atualizar seu estado aqui e documentar o comportamento definitivo no [README](README.md), na [especificação](SPECIFICATION.md) e no [changelog](CHANGELOG.md). Os contratos de desenvolvimento e aprendizagem continuam em [DEVELOPMENT](DEVELOPMENT.md) e [LEARNING_DESIGN](LEARNING_DESIGN.md).
 
+## Echo Rain no celular · 1.15.1
+
+**20 de dezembro de 2026.** No celular e no tablet, o menu, a ajuda e o
+tutorial apresentam apenas o Echo Rain. O jardim, a troca de tutor e as
+configurações continuam disponíveis. No desktop, os dois jogos permanecem
+disponíveis. O histórico de leitura e as preferências são preservados.
+
 ## Echo Rain e personagens · 1.15.0
 
 **19 de dezembro de 2026 · Versão de produção.**

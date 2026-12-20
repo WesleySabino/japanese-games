@@ -7,6 +7,7 @@ function largeFixture(){const s=fixture(),pool=data.kana.filter(k=>k.script==='h
 async function settle(p){await p.waitForFunction(()=>Learner.persistenceStatus().state!=='saving',null,{timeout:90000});}
 async function open({large=false,reduced=false,viewport={width:1366,height:768}}={}){
   const mobile=viewport.width<500,c=await browser.newContext({viewport,isMobile:mobile,hasTouch:mobile,serviceWorkers:'block'});contexts.add(c);
+  if (mobile) await require('./helpers/reading-context.cjs')(c);
   await c.addCookies([{name:'ng_analytics_consent',value:'denied',url:origin}]);await c.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
   const saved=large?largeFixture():fixture();saved.games['kana-rain'].reducedEffects=reduced;saved.games['kana-rain'].journeyMixedUnlocked=true;
   await c.addInitScript(()=>{window.saveProbe={puts:0,effects:0};const put=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(value,key){if(key==='jp-learner-v1:protected:v1')saveProbe.puts++;return put.apply(this,arguments);};new MutationObserver(records=>{for(const r of records)for(const n of r.addedNodes)if(n.nodeType===1&&n.classList.contains('effect'))saveProbe.effects++;}).observe(document,{subtree:true,childList:true});});

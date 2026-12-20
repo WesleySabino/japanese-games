@@ -131,10 +131,12 @@ async function play(){
   await page.locator('#echoExit').tap();
   await page.locator('#echoRain').waitFor({state:'hidden'});
   assert.deepEqual(await readingState(page),before,'listening leaves the reading session and learning evidence intact');
-  await page.locator('#startBtn').tap();
-  await page.locator('#skipCountdown').tap();
-  await page.waitForFunction(()=>KanaRain.lifecycle.session==='playing'&&KanaRain.state.drops.length>0);
-  assert.equal(await page.evaluate(()=>KanaRain.state.correct),0);
+  assert.equal(await page.isVisible('#startBtn'),false);
+  const promptCount=await page.evaluate(()=>prompts.length);
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#echoSetup');
+  assert.equal(await page.evaluate(()=>prompts.length),promptCount,'reopening setup does not play a kana');
+  assert.deepEqual(await readingState(page),before);
   await page.context().close();
 }
 async function recover(){

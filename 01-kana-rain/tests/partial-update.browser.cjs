@@ -62,7 +62,23 @@ async function open(release,{mobile=false}={}){
 }
 async function assertNoReloadLoop(page){const before=await page.evaluate(()=>performance.timeOrigin);await page.waitForTimeout(120);assert.equal(await page.evaluate(()=>performance.timeOrigin),before,'no automatic reload loop');}
 async function close(ctx){await ctx.close();if(contexts.delete(ctx))report.contextsClosed++;}
-async function play(page,before){
+async function play(page,before,echoOnly=false){
+  if(echoOnly){
+    assert.equal(await page.locator('#startBtn, #mode').filter({visible:true}).count(),0,'reading stays hidden during interrupted mobile upgrades');
+    // Keep exercising writes in both backends with the muted fixture, without creating a reading answer.
+    await page.tap('#soundBtn');
+    const enabled=await snapshot(page);
+    assert.equal(enabled.games['kana-rain'].sound,true);
+    await page.tap('#echoBtn');await page.tap('#echoStart');
+    await page.locator('#echoRain[data-pose="speak"]').waitFor();
+    await page.tap('#echoPause');await page.tap('#echoFinish');await page.tap('#echoExit');
+    assert.deepEqual(await snapshot(page),enabled,'Echo leaves the full learner save unchanged');
+    await page.tap('#soundBtn');
+    const after=await snapshot(page);
+    preserved(before,after);
+    assert.deepEqual(after.attemptLedger,before.attemptLedger);assert.deepEqual(after.exposureLedger,before.exposureLedger);
+    return after;
+  }
   await page.locator('#mode').selectOption('hira');await page.locator('#startBtn').click();await page.locator('#skipCountdown').click();await page.waitForFunction(()=>KanaRain.state&&!KanaRain.state.paused&&KanaRain.state.target);
   const target=await page.evaluate(()=>({id:KanaRain.state.target.id,reading:KanaRain.accepted(KanaRain.state.target)[0]}));await page.locator('#answer').fill(target.reading);await page.locator('#answer').press('Enter');await page.waitForFunction(()=>KanaRain.state.correct===1);
   await page.locator('#pauseBtn').click();await page.locator('#finishBtn').click();await page.locator('#backBtn').click();const after=await snapshot(page);
@@ -75,14 +91,14 @@ async function play(page,before){
   const a=after.games['kana-rain'],b=before.games['kana-rain'];for(const key of ['rows','best','katakanaUnlocked','journeyMixedUnlocked','sound','reducedEffects','syntheticRetained'])assert.deepEqual(a[key],b[key]);assert.deepEqual(a.accuracy.historical,b.accuracy.historical);
   return after;
 }
-async function offline(page,ctx,before,expectedInline){
+async function offline(page,ctx,before,expectedInline,mobile=false){
   const delivered=requests.filter(r=>r.delivered).length;networkDown=true;await ctx.setOffline(true);await page.reload();await ready(page);assert.equal(await page.locator('script[data-game-runtime]').count()>0,expectedInline);preserved(before,await snapshot(page));
-  const after=await play(page,before);await page.reload();await ready(page);preserved(after,await snapshot(page));assert.equal(requests.filter(r=>r.delivered).length,delivered,'offline server delivers no bytes');await assertNoReloadLoop(page);return after;
+  const after=await play(page,before,mobile&&expectedInline);await page.reload();await ready(page);preserved(after,await snapshot(page));assert.equal(requests.filter(r=>r.delivered).length,delivered,'offline server delivers no bytes');await assertNoReloadLoop(page);return after;
 }
-async function recover(page,ctx,old,before){
+async function recover(page,ctx,old,before,mobile){
   networkDown=false;fault=null;served=candidate;await ctx.setOffline(false);await workerUpdate(page);await page.waitForFunction(async oldCache=>!(await caches.keys()).includes(oldCache),old.cache);await page.reload();await ready(page);
   assert.equal(await page.locator('#difficultySelect').count(),0);assert.equal(await page.locator('script[data-game-runtime]').count(),1);assert.equal(await page.evaluate(()=>!!KanaDifficulty.rain),true);preserved(before,await snapshot(page));
-  const online=await play(page,before),restored=await offline(page,ctx,online,true);assert.equal(await page.evaluate(async()=>(await(await caches.open('partial-update-unrelated')).match('/sentinel'))?.text()),'unrelated cache retained');return restored;
+  const online=await play(page,before,mobile),restored=await offline(page,ctx,online,true,mobile);assert.equal(await page.evaluate(async()=>(await(await caches.open('partial-update-unrelated')).match('/sentinel'))?.text()),'unrelated cache retained');return restored;
 }
 async function failureCase(version,kind,mode,mobile=false){
   const old=baselineBuild(version),{page,ctx,before}=await open(old,{mobile}),name=version+'-'+kind+'-'+mode+(mobile?'-phone':'');
@@ -104,9 +120,9 @@ async function failureCase(version,kind,mode,mobile=false){
       await workerUpdate(page);assert.equal(await cachePresent(page,old.cache),true,'failed candidate install keeps the old complete cache');preserved(before,await snapshot(page));
       assert.ok(requests.slice(start).some(r=>r.file===file&&r.failed),'actual '+mode+' failure exercised at '+file);
       await assertNoReloadLoop(page);await page.screenshot({path:path.join(out,name+'-playable.png')});
-      const played=await play(page,before);await offline(page,ctx,played,inline);
+      const played=await play(page,before,mobile&&inline);await offline(page,ctx,played,inline,mobile);
     }
-    const retained=await snapshot(page),restored=await recover(page,ctx,old,retained);factsPreserved(before,restored);
+    const retained=await snapshot(page),restored=await recover(page,ctx,old,retained,mobile);factsPreserved(before,restored);
     report.checks.push({name,passed:true,from:old.version,failure:{file,mode},legacyHttpNavigationError:kind==='html'&&mode==='503',onlineAndOfflineWrites:true,oldAttempts:before.attemptLedger.length,restoredAttempts:restored.attemptLedger.length});console.log('PASS '+name);
   }catch(error){await page.screenshot({path:path.join(out,name+'-failure.png')}).catch(()=>{});throw error;}finally{await close(ctx);}
 }

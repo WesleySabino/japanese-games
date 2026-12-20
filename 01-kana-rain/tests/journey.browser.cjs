@@ -10,6 +10,7 @@ const pass=(name,details={})=>{report.checks.push({name,...details});console.log
 async function open(saved=fixture(),viewport={width:1366,height:768},offline=false){
   const mobile=viewport.width<500||viewport.height<500;
   const c=await browser.newContext({viewport,isMobile:mobile,hasTouch:mobile,serviceWorkers:offline?'allow':'block'});contexts.add(c);
+  if (mobile) await require('./helpers/reading-context.cjs')(c);
   await c.addCookies([{name:'ng_analytics_consent',value:'denied',url:origin}]);
   // Context routing does not intercept service-worker requests; a browser-level proxy is unnecessary
   // because the static worker's audited allowlist contains only same-origin requests.

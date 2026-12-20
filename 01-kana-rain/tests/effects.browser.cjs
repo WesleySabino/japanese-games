@@ -14,6 +14,7 @@ function buildFiles(){
 }
 async function open(options={}){
   const context=await browser.newContext({viewport:options.mobile?{width:390,height:844}:{width:1366,height:768},isMobile:!!options.mobile,hasTouch:!!options.mobile,serviceWorkers:'block'});contexts.add(context);report.contextsOpened++;
+  if (options.mobile) await require('./helpers/reading-context.cjs')(context);
   await context.addCookies([{name:'ng_analytics_consent',value:'denied',url:origin,sameSite:'Lax'}]);
   await context.route('**/*',route=>{const req=route.request();if(new URL(req.url()).origin!==origin||!['GET','HEAD'].includes(req.method())){report.blockedRequests.push({method:req.method(),url:req.url()});return route.abort();}if(options.failImages&&/\/(?:drop|splash)\.webp$/.test(req.url()))return route.abort();return route.continue();});
   await context.addInitScript(({gate,legacy,hidden})=>{
