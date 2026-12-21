@@ -1,5 +1,10 @@
 # Kana Rain releases
 
+## 1.15.2 — 2026-12-21
+
+- Rerecorded Aoba’s びゃ and Shizuku’s びゃ, びゅ and びょ to make the initial B easier to distinguish from りゃ, りゅ and りょ in both kana scripts.
+- The offline game downloads the updated recordings when it reconnects. Saved progress and tutor choices stay the same.
+
 ## 1.15.1 — 2026-12-20
 
 - Phones and tablets now offer only Echo Rain. The menu, Enter shortcut, quick tutorial, Help and About all follow the same rule.

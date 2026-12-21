@@ -9,7 +9,8 @@ voice service.
 
 Each performance covers 104 kana readings. Hiragana and katakana share
 the same audio within a tutor. The two tutors have separate recordings.
-The production files match the reviewed local set byte for byte.
+On 21 December 2026, Aoba's びゃ and Shizuku's びゃ, びゅ and びょ were
+rerecorded with the same voices to make the initial B easier to hear.
 The full manifest lists the expected SHA-256 digest of each released
 clip. The runtime loads only the compact kana lookup.
 
