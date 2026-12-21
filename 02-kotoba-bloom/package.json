@@ -16,6 +16,7 @@
     "test:browser": "node tests/browser.js"
   },
   "devDependencies": {
+    "esbuild-wasm": "0.28.2",
     "playwright": "1.62.1"
   }
 }

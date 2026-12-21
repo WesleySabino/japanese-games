@@ -100,11 +100,13 @@ pnpm preview
 The build produces two editions from the same HTML, CSS and ES modules.
 
 - **Standalone** — open `.release/Kotoba-Bloom.html` directly in a current
-  browser with import-map support. All game assets are embedded. File storage
+  browser. All game assets are embedded. File storage
   rules vary by browser. Keep the file at the same location to help preserve
   progress.
 - **Static web** — open [the preview](http://127.0.0.1:4175/) or serve
-  the contents of `dist/` over HTTPS. The scope-relative service worker
+  the contents of `dist/` over HTTPS. The page includes the game and language
+  code so a missed script download cannot prevent the first puzzle from
+  appearing. The scope-relative service worker
   verifies the files before installing the complete release for offline use.
   Close existing game tabs to let a newer release activate. Neither build
   command nor the [CI checks](../.github/workflows/kotoba-bloom.yml)
@@ -112,7 +114,8 @@ The build produces two editions from the same HTML, CSS and ES modules.
 
 Unit tests cover the word graph, recorded assets, hints, progress, review
 and both secret paths. Playwright runs the built game in Chromium, including
-a journey with offline reloading, keyboard, drag and touch play, plus a
+a first visit with external scripts blocked, a journey with offline reloading,
+keyboard, drag and touch play, plus a
 standalone launch with the network disabled.
 
 ## Files and credits

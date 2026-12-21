@@ -1,4 +1,5 @@
 import { portable } from './portable.js';
+import { build } from 'esbuild-wasm';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
@@ -14,6 +15,18 @@ function publicFiles(folder) {
   return files;
 }
 
+// Deliver the first playable puzzle in the document itself. A missing module
+// request must not leave a first-time visitor with a garden and no tiles.
+const runtime = await build({
+  absWorkingDir: root, entryPoints: ['src/app.js'], bundle: true, write: false,
+  format: 'iife', target: 'es2020', charset: 'utf8'
+});
+const entry = '<script type="module" src="src/app.js"></script>';
+const template = readFileSync(join(root, 'index.html'), 'utf8');
+if (!template.includes(entry)) throw new Error('Missing game entry in index.html');
+const html = template.replace(entry, () =>
+  '<script data-game-runtime>\n' + runtime.outputFiles[0].text + '</script>');
+
 const files = [
   'index.html', 'privacy.html', 'style.css', 'LICENSE.txt',
   ...notices.filter(file => existsSync(join(root, file))),
@@ -24,10 +37,13 @@ const output = join(root, 'dist');
 const integrity = {};
 rmSync(output, { recursive: true, force: true });
 for (const file of files.sort()) {
-  const bytes = readFileSync(join(root, file === 'LICENSE.txt' ? '../LICENSE' : file));
+  const bytes = file === 'index.html' ? Buffer.from(html) :
+    readFileSync(join(root, file === 'LICENSE.txt' ? '../LICENSE' : file));
   const destination = join(output, file);
   mkdirSync(dirname(destination), { recursive: true });
   writeFileSync(destination, bytes);
+  // Still serve individual modules for browsers holding an older index.
+  if (file.startsWith('src/')) continue;
   integrity[file] = 'sha256-' + createHash('sha256').update(bytes).digest('base64');
 }
 
@@ -36,6 +52,6 @@ const release = JSON.stringify({ version, integrity });
 const serviceWorker = worker.replace('const release = null;', () => `const release = ${release};`);
 if (serviceWorker === worker) throw new Error('Missing offline release marker in sw.js');
 writeFileSync(join(output, 'sw.js'), serviceWorker);
-console.log(`Built Kotoba Bloom in dist/ with ${files.length} offline files (${version.slice(0, 12)}).`);
+console.log(`Built Kotoba Bloom in dist/ with ${Object.keys(integrity).length} offline files (${version.slice(0, 12)}).`);
 
 portable(files);

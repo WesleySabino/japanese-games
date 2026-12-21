@@ -1,5 +1,9 @@
+import '../assets/nihongo-language.js';
+
 // English source strings map to Spanish and Portuguese. Kana and season IDs stay unchanged.
 window.NihongoLanguage.bind({
+  "Opening the garden…": ["Abriendo el jardín…","Abrindo o jardim…"],
+  "Reload game": ["Recargar el juego","Recarregar o jogo"],
   "Kotoba Bloom · Japanese Games": ["Kotoba Bloom · Juegos de japonés","Kotoba Bloom · Jogos de japonês"],
   "Learn Japanese words by changing one hiragana tile at a time in a garden through four seasons. A free, untimed puzzle game with pronunciation and picture hints.": ["Aprende palabras en japonés cambiando una ficha de hiragana a la vez durante las cuatro estaciones. Juega gratis, sin límite de tiempo, con pronunciación y pistas visuales.","Aprenda palavras em japonês trocando uma peça de hiragana por vez ao longo das quatro estações. Jogue grátis, sem limite de tempo, com pronúncia e dicas visuais."],
   "Game controls": ["Controles del juego","Controles do jogo"],

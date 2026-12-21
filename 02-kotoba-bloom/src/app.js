@@ -469,6 +469,8 @@ $('settings').onclick = settings;
 $('wordbook').onclick = () => { assist(); wordbook(); };
 $('journey').onclick = journey;
 render();
+$('garden').removeAttribute('inert');
+$('opening')?.remove();
 if (!standalone && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{
   notice('Could not set up offline play. Keep this page open to continue.');
 });

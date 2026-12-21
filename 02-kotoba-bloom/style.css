@@ -28,6 +28,14 @@ button svg {pointer-events:none;height:1.35em;width:1.35em;fill:none;stroke:curr
 img {pointer-events:none;-webkit-user-drag:none}
 [lang=ja] {font:700 1em var(--kana)}
 .sr {position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}
+#garden[inert] :is(nav,.request,#actor,#board) {visibility:hidden}
+#opening {
+  position:fixed;top:50%;left:50%;translate:-50% -50%;width:max-content;max-width:90vw;
+  padding:1.2rem 2rem;text-align:center;color:var(--ink);background:var(--cream);
+  border:2px solid #84542f;border-radius:24px;box-shadow:var(--depth);
+}
+#opening p {font:800 1.3rem var(--title)}
+#opening a {display:block;padding:.75rem 0 0;color:var(--tea)}
 #garden {
   position:relative;isolation:isolate;overflow:hidden;width:100%;height:100vh;height:100dvh;min-height:535px;
   user-select:none;-webkit-user-select:none;container-type:size;

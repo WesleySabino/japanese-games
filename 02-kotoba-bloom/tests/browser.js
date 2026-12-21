@@ -10,6 +10,31 @@ const tile = (page, kana) => page.locator('#tray .tile').filter({ hasText: kana 
 const slots = page => page.locator('#slots .tile');
 const current = async page => (await slots(page).allTextContents()).join('').trim();
 
+async function blockedScripts(browser, url) {
+  // A first visit has no cached game to fall back on if a script fails.
+  const page = await browser.newPage({ locale: 'en-US', serviceWorkers: 'block', reducedMotion: 'reduce' });
+  page.on('pageerror', error => failures.push(error.message));
+  await page.route(url => url.pathname.endsWith('.js'), route => route.abort());
+  await page.goto(url);
+  assert.equal(await page.innerText('#goal'), 'Make a turtle', 'the first puzzle must load without external scripts');
+  assert.equal(await current(page), 'かさ');
+  for (const selector of ['#goal', '#picture', '#actor img', '#slots .tile', '#tray .tile']) {
+    assert.ok(await page.locator(selector).first().isVisible(), selector + ' should be visible');
+  }
+  await page.evaluate(() => Promise.all([...document.querySelectorAll('#picture, #actor img')].map(img => img.decode())));
+  await tile(page, 'め').click();
+  await slots(page).nth(1).click();
+  await page.locator('#nextPuzzle').waitFor();
+  const save = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), storageKey);
+  const solved = await save();
+  assert.equal(solved.done, 1);
+  await page.reload();
+  assert.equal(await current(page), 'かめ');
+  assert.ok(await page.locator('#nextPuzzle').isVisible());
+  assert.deepEqual(await save(), solved);
+  await page.close();
+}
+
 async function goOffline(page) {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await page.context().setOffline(true);
@@ -126,6 +151,7 @@ try {
   const [line] = await once(server.stdout, 'data');
   const url = line.toString().match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
   browser = await chromium.launch();
+  await blockedScripts(browser, url);
   async function open(options) {
     const page = await browser.newPage({ reducedMotion: 'reduce', ...options });
     page.setDefaultTimeout(10000);
