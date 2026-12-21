@@ -29,10 +29,10 @@ export function unlock() {
   }
   music();
 }
-export function say(stem, failure) {
+export function say(speaker, stem, failure) {
   stop();
   if (!prefs.sound) return;
-  const clip = voice = new Audio(asset('voice/'+stem+'.mp3'));
+  const clip = voice = new Audio(asset('voice/'+speaker+'/'+stem+'.mp3'));
   music();
   const fail=()=>{ if (voice===clip) { stop(); failure?.(); } };
   clip.onended=()=>{if (voice===clip) stop();};

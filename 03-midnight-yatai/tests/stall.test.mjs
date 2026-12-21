@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   add, balance, buyOrToggle, capacity, check, counts, current, defer, dishes, displayed,
@@ -61,19 +61,25 @@ test('the menu rotates, unlocks udon on night three, and supports every shift', 
   }
 });
 
-test('whole requests, review combinations, words and thanks have matching voice clips', () => {
-  const clips = new Map([['thanks', 'ありがとうございます']]);
-  for (const [id, dish] of Object.entries(dishes)) clips.set(id, dish.kana);
-  for (let i = 1; i <= capacity; i++) clips.set(counts[i], numbers[i]);
-  for (const id of orders) clips.set(id, request(id).text);
-  for (const [id, kana] of clips) {
-    const clip = readFileSync(new URL(`../assets/voice/${id}.mp3`, import.meta.url));
-    // Open JTalk's recording script uses kanji in the ID3 titles.
-    const title = kana.replace('だんご', '団子').replace('おちゃ', 'お茶')
-      .replace('ひとつ', '一つ').replace('ふたつ', '二つ').replace('みっつ', '三つ');
-    assert.equal(clip.toString('ascii', 0, 3), 'ID3', id);
-    assert.ok(clip.length > 1000 && clip.includes(title), id);
+test('every guest can voice any order and each host has the full vocabulary', () => {
+  const root = new URL('../assets/voice/', import.meta.url);
+  const lines = new Map([['thanks', 'ありがとうございます']]);
+  for (const id of orders) lines.set(id, request(id).text);
+  const words = new Map(Object.entries(dishes).map(([id,dish]) => [id, dish.kana]));
+  for (let i = 1; i <= capacity; i++) words.set(counts[i], numbers[i]);
+  const expected = [];
+  for (const speaker of [...guests, 'shizuku', 'aoba']) {
+    const artist = speaker[0].toUpperCase() + speaker.slice(1);
+    for (const [id, kana] of guests.includes(speaker) ? lines : words) {
+      const file = speaker + '/' + id + '.mp3';
+      expected.push(file);
+      const clip = readFileSync(new URL(file, root));
+      assert.equal(clip.toString('ascii', 0, 3), 'ID3', file);
+      assert.ok(clip.length > 1000 && clip.includes(kana) && clip.includes(artist), file);
+    }
   }
+  const files = readdirSync(root, { recursive:true }).filter(f => f.endsWith('.mp3'));
+  assert.deepEqual(files.map(f => f.replaceAll('\\', '/')).sort(), expected.sort());
 });
 
 test('every possible tray succeeds exactly when it matches every requested portion', () => {

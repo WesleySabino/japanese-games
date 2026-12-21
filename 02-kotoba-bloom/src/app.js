@@ -438,7 +438,7 @@ function settings() {
     '<h3>'+t('Keyboard')+'</h3><p>'+t('Use the arrow keys and Enter, or press a tray number and then the position to replace (1 or 2). Press H for a hint and Esc to cancel.')+'</p>'+
     '<h3>'+t('Your progress')+'</h3><p>'+t('Progress stays in this browser. Use the season button to revisit puzzles. An answer counts as recalled when you solve it on your first try without using help.')+'</p>'+
     '<details><summary>'+t('Credits')+'</summary><p>Japanese Games · Kotoba Bloom 1.0<br>'+t('Illustrations generated with OpenAI and original Kana Rain artwork. Fonts by the Fraunces, Nunito and Zen Maru Gothic projects.')+'</p>'+
-    '<p>'+t('Speech synthesized with HTS Voice “Mei”')+' © 2009–2013 Nagoya Institute of Technology, MMDAgent Project Team. CC BY 3.0.</p>'+
+    '<p>'+t('Shizuku reads the Japanese words with an AI-generated voice from OpenAI.')+'</p>'+
     '<a href="'+asset('VOICE.md')+'" target="_blank" rel="noopener">'+t('Voice credits')+'</a> · <a href="'+asset('ART.md')+'" target="_blank" rel="noopener">'+t('Art and fonts')+'</a> · '+
     '<a href="'+asset('LICENSE.txt')+'" target="_blank" rel="noopener">'+t('License')+'</a></details>');
   window.NihongoLanguage.controls();

@@ -63,9 +63,10 @@ You can use, study, modify, fork and redistribute this material, including
 commercially. Keep the copyright and license notices.
 
 - **Kana Rain** bundles two [AI-generated Japanese voices](01-kana-rain/kana-audio-bundle/PROVENANCE.md). The archived Kokoro recordings and menu music retain their CC0-1.0 notices. Imported metadata retains its MIT notice.
-- **Kotoba Bloom** distributes [word audio synthesized with the Mei voice](02-kotoba-bloom/VOICE.md)
-  under CC BY 3.0 and its bundled fonts under the SIL Open Font License 1.1.
-- **Midnight Yatai** uses the same font licenses and [Mei voice attribution](03-midnight-yatai/VOICE.md).
+- **Kotoba Bloom** uses [Shizuku’s voice for all 16 words](02-kotoba-bloom/VOICE.md)
+  and distributes its fonts under the SIL Open Font License 1.1.
+- **Midnight Yatai** uses the same font licenses and [six Japanese voices](03-midnight-yatai/VOICE.md)
+  for the guests, Shizuku’s phrasebook and Aoba’s corrections.
   The separate Midnight Yatai presenter artwork stays local.
 
 Keep the [asset credits and license notices](THIRD_PARTY_NOTICES.md) with

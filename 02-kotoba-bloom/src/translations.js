@@ -109,7 +109,7 @@ window.NihongoLanguage.bind({
   "Progress stays in this browser. Use the season button to revisit puzzles. An answer counts as recalled when you solve it on your first try without using help.": ["Tu progreso se guarda en este navegador. Usa el botón de estación para repetir desafíos. Se considera que recuerdas una palabra si aciertas a la primera sin ayuda.","Seu progresso fica neste navegador. Use o botão da estação para repetir desafios. Uma palavra conta como lembrada se você acertar de primeira sem ajuda."],
   "Credits": ["Créditos","Créditos"],
   "Illustrations generated with OpenAI and original Kana Rain artwork. Fonts by the Fraunces, Nunito and Zen Maru Gothic projects.": ["Ilustraciones generadas con OpenAI y arte original de Kana Rain. Fuentes de los proyectos Fraunces, Nunito y Zen Maru Gothic.","Ilustrações geradas com OpenAI e arte original de Kana Rain. Fontes dos projetos Fraunces, Nunito e Zen Maru Gothic."],
-  "Speech synthesized with HTS Voice “Mei”": ["Voz sintetizada con HTS Voice “Mei”","Voz sintetizada com HTS Voice “Mei”"],
+  "Shizuku reads the Japanese words with an AI-generated voice from OpenAI.": ["Shizuku lee las palabras en japonés con una voz generada por la IA de OpenAI.","Shizuku lê as palavras em japonês com uma voz gerada pela IA da OpenAI."],
   "Voice credits": ["Créditos de voz","Créditos de voz"],
   "Art and fonts": ["Arte y fuentes","Arte e fontes"],
   "License": ["Licencia","Licença"]

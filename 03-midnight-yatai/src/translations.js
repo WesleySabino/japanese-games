@@ -54,9 +54,9 @@ window.NihongoLanguage.bind({
   ],
   "Let this guest come back later": ["Atender a este cliente más tarde", "Atender este cliente depois"],
   "Credits": ["Créditos", "Créditos"],
-  "Two Seats Left · Original score. Artwork made with OpenAI. Japanese speech synthesized with Open JTalk and HTS Voice “Mei” (CC BY 3.0) by the MMDAgent Project Team.": [
-    "Two Seats Left · Música original. Ilustraciones creadas con OpenAI. Voz en japonés sintetizada con Open JTalk y HTS Voice “Mei” (CC BY 3.0), del MMDAgent Project Team.",
-    "Two Seats Left · Trilha sonora original. Ilustrações criadas com a OpenAI. Voz em japonês sintetizada com Open JTalk e HTS Voice “Mei” (CC BY 3.0), da equipe do projeto MMDAgent."
+  "Two Seats Left · Original score. Artwork made with OpenAI. Japanese voices generated with OpenAI Realtime 2.1.": [
+    "Two Seats Left · Música original. Ilustraciones creadas con OpenAI. Voces en japonés generadas con OpenAI Realtime 2.1.",
+    "Two Seats Left · Trilha sonora original. Ilustrações criadas com a OpenAI. Vozes em japonês geradas com o OpenAI Realtime 2.1."
   ],
   "Voice credits": ["Créditos de voz", "Créditos de voz"],
   "Art and fonts": ["Arte y fuentes", "Arte e fontes"],

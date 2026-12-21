@@ -48,13 +48,14 @@ function soundError() {
   drawOrder();
   notice(t('Audio unavailable. You can read the order instead.'));
 }
-function speak(id) {
+function speak(speaker,id) {
   if (!state.sound) return notice(t('Sound is off. Turn it on with the speaker at the top.'));
-  audio.say(id,soundError);
+  audio.say(speaker,id,soundError);
 }
 function replay() {
   if (state.sound && listening()) heard=true;
-  speak(state.paid ? 'thanks' : current(state).id);
+  const {guest,id}=state.queue[0];
+  speak(guest,state.paid ? 'thanks' : id);
 }
 function help() {
   if (!state.paid) state.queue[0].helped=true;
@@ -258,8 +259,8 @@ function deliver() {
   revealed=true;
   audio.cue(success?'serve':'retry');
   if (state.sound) {
-    const count=order.servings.length;
-    audio.say(success?'thanks':result.type==='food'?result.target:counts[count],soundError);
+    if (success) replay();
+    else speak('aoba',result.type==='food'?result.target:counts[order.servings.length]);
   }
   if (success && !state.calm && !motion.matches) handover($('tray'),$('guest'));
   draw();
@@ -441,7 +442,7 @@ modal.onclick=e=>{
   const btn=e.target.closest('button');
   if (!btn) return;
   const {say,buy,page:target} = btn.dataset;
-  if (say) speak(say);
+  if (say) speak('shizuku',say);
   if (buy && buyOrToggle(state,buy)) {
     audio.cue('buy');
     draw(true);

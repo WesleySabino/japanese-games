@@ -54,17 +54,56 @@ async function goOffline(page) {
   await page.context().setOffline(true);
   const response = await page.reload();
   assert.ok(response.fromServiceWorker(), 'the installed game should handle offline reloads');
-  // Check a byte-range response and decode an unseen order in full.
-  const [status, bytes, duration] = await page.evaluate(async () => {
-    const path = 'assets/voice/udon-dango.mp3';
+  // Check a byte-range response and decode the full cast from the offline store.
+  const [status, bytes, count] = await page.evaluate(async () => {
+    const path = 'assets/voice/rabbit/udon-dango.mp3';
     const range = await fetch(path, { headers: { Range: 'bytes=0-63' } });
-    const audio = new OfflineAudioContext(1, 1, 44100);
-    const clip = await audio.decodeAudioData(await (await fetch(path)).arrayBuffer());
-    return [range.status, (await range.arrayBuffer()).byteLength, clip.duration];
+    const audio = new OfflineAudioContext(1, 1, 24000);
+    const cache = await caches.open((await caches.keys()).find(key => key.startsWith('midnight-yatai:')));
+    const voices = (await cache.keys()).filter(r => r.url.includes('/assets/voice/') && r.url.endsWith('.mp3'));
+    for (const {url} of voices) {
+      const clip = await audio.decodeAudioData(await (await fetch(url)).arrayBuffer());
+      if (clip.numberOfChannels !== 1 || clip.duration < 0.2 || !clip.getChannelData(0).some(v => Math.abs(v) > 0.05))
+        throw new Error('Invalid voice clip ' + url);
+    }
+    return [range.status, (await range.arrayBuffer()).byteLength, voices.length];
   });
   assert.equal(status, 206);
   assert.equal(bytes, 64);
-  assert.ok(duration > 0);
+  assert.equal(count, 106);
+}
+
+async function cast(page) {
+  async function hear(button, expected) {
+    const [clip] = await Promise.all([
+      page.waitForResponse(r => r.url().includes('/assets/voice/')),
+      page.click(button)
+    ]);
+    assert.equal(new URL(clip.url()).pathname, '/assets/voice/' + expected + '.mp3');
+    assert.ok(clip.ok());
+  }
+  await hear('#replay', 'tanuki/tea-0');
+  await page.click('#shizuku');
+  await hear('[data-say="tea"]', 'shizuku/tea');
+  await hear('[data-say="two"]', 'shizuku/two');
+  await page.click('#close');
+  await food(page, 'rice').click();
+  await hear('#serve', 'aoba/tea');
+  await page.click('#undo');
+  await food(page, 'tea').click();
+  await hear('#serve', 'tanuki/thanks');
+  await page.reload();
+  await hear('#replay', 'tanuki/thanks');
+  await hear('#next', 'fox/rice-2');
+  await food(page, 'rice').click();
+  await hear('#serve', 'aoba/two');
+  await food(page, 'rice').click();
+  await hear('#serve', 'fox/thanks');
+  await hear('#next', 'rabbit/rice-1');
+  await settings(page);
+  // The deferred rabbit still owns its order. The cat requests extra practice.
+  await hear('#later', 'cat/dango-2');
+  await page.close();
 }
 
 async function shift(page) {
@@ -311,7 +350,7 @@ async function listening(page) {
   assert.ok(await page.isVisible('#showText'));
   // Block the recording in a context without a service worker to exercise
   // the failure path even when the regular game has cached the entire shift.
-  await page.route('**/voice/tea-0.mp3', route => route.abort());
+  await page.route('**/voice/tanuki/tea-0.mp3', route => route.abort());
   await page.keyboard.press('Space');
   await page.locator('#request').filter({ hasText: 'おちゃをください' }).waitFor();
   assert.ok(await page.isHidden('#showText'));
@@ -429,6 +468,7 @@ try {
   await shift(await open());
   await phone(await open({ withClock:true, locale: 'es-AR', isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } }));
   await touchCounter(await open({ isMobile:true, hasTouch:true, viewport:{ width:320, height:480 } }));
+  await cast(await open({ serviceWorkers: 'block' }));
   await listening(await open({ serviceWorkers: 'block' }));
   await originalSave(await open());
   if (process.argv.includes('--standalone')) {

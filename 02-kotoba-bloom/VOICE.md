@@ -1,29 +1,27 @@
 # Kotoba Bloom pronunciation audio
 
-The 16 MP3s in `assets/voice/` contain Japanese words synthesized locally with
-Open JTalk. The game plays the complete word from a single file. The synthesizer,
-dictionary and voice model are only needed to generate new clips.
+Shizuku reads all 16 Japanese words. Each MP3 in `assets/voice/` contains
+one complete word. The current word, puzzle request, answer feedback and
+wordbook all use those same recordings. The game can play them offline.
+It sends no player speech or answers to a voice service.
 
-## Credit and license
+## Voice and processing
 
-[HTS Voice “Mei”](https://github.com/r9y9/pyopenjtalk/tree/master/pyopenjtalk/htsvoice)
-was released by the MMDAgent Project Team. Copyright © 2009–2013 Nagoya
-Institute of Technology, Department of Computer Science.
+Shizuku uses the same AI-generated voice as in Kana Rain. The recordings
+use OpenAI Realtime 2.1 with the Shimmer voice, pitched up 3.5 semitones
+for the little rain spirit. Each clip is trimmed, levelled to approximately
+−18 dBFS RMS during speech and encoded as mono MP3 at 24 kHz and 128 kb/s.
+The ID3 title identifies the hiragana reading and the artist identifies
+Shizuku. The game distributes the finished audio files. These listening
+examples have yet to receive a native-speaker review.
 
-The [voice's license notice](https://github.com/r9y9/pyopenjtalk/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice)
-specifies [Creative Commons Attribution 3.0 Unported](https://creativecommons.org/licenses/by/3.0/).
-The synthesized clips are distributed under the same license. The changes
-include speed and pitch adjustments, silence trimming, level balancing and
-MP3 encoding. Keep the credit and license link with copies. Each MP3 also
-carries the credit in its metadata.
+## Word readings
 
-## Source words
+The filename is the reading followed by `.mp3`. The kanji identify the
+intended meaning where words share a spelling in hiragana. For example,
+あめ means rain (雨) in this garden.
 
-Each filename uses the hiragana reading plus `.mp3`. The synthesizer received
-the kanji shown below, one word per invocation, to distinguish meanings such
-as rain (雨) and candy (飴).
-
-| Filename stem | Input | Filename stem | Input |
+| Reading | Word | Reading | Word |
 | --- | --- | --- | --- |
 | かさ | 傘 | くも | 雲 |
 | かめ | 亀 | くり | 栗 |
@@ -34,26 +32,13 @@ as rain (雨) and candy (飴).
 | うま | 馬 | いぬ | 犬 |
 | くま | 熊 | いし | 石 |
 
-## Rendering notes
+## Credits for earlier releases
 
-- Ubuntu 22.04 packages `open-jtalk` and `open-jtalk-mecab-naist-jdic`
-  1.11-1.1, with `libhtsengine1` 1.10-4.
-- The [Mei normal voice model](https://github.com/r9y9/pyopenjtalk/blob/master/pyopenjtalk/htsvoice/mei_normal.htsvoice)
-  has SHA-256 `f3be49a6838904a6c218790b64e07c3e83c1886e995dca284b413caab19184de`.
-- Example for the first word with the voice file in the working directory.
-
-```sh
-printf '%s\n' '傘' | open_jtalk -x /var/lib/mecab/dic/open-jtalk/naist-jdic \
-  -m mei_normal.htsvoice -r 0.72 -fm -1 -g -18 -ow かさ.wav -ot かさ.trace
-```
-
-- Trimmed the 16-bit WAV around samples with absolute value above 12, keeping
-  60 ms before and 110 ms after. For 雨, FFmpeg's `acompressor` softened the
-  first vowel with threshold 0.07, ratio 3, attack 2 ms, release 65 ms and
-  peak detection.
-- Measured each trimmed clip with FFmpeg 4.4.2 `loudnorm`, then applied
-  constant gain targeting −18 LUFS with a −1.4 dBTP ceiling. Encoded mono
-  at 48 kHz and 96 kb/s using libmp3lame.
-- Checked the generated pronunciation fields against all 16 readings and
-  decoded each MP3 to check levels. The clips are synthetic listening aids.
-  A native speaker has yet to review them for naturalness.
+Earlier versions used Open JTalk with
+[HTS Voice “Mei”](https://github.com/r9y9/pyopenjtalk/tree/master/pyopenjtalk/htsvoice)
+by the MMDAgent Project Team. Copyright © 2009–2013 Nagoya Institute of
+Technology, Department of Computer Science. The earlier recordings were
+adjusted for speed, pitch, silence and level, then encoded as MP3s.
+They remain under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+Keep that attribution with any copies of the old recordings. See the
+[original voice notice](https://github.com/r9y9/pyopenjtalk/blob/master/pyopenjtalk/htsvoice/LICENSE_mei_normal.htsvoice).

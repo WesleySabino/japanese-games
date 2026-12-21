@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   chooseLevel, perSeason, position, practice, puzzles, restore, seasons, springPath, tryMove, words
@@ -15,7 +15,9 @@ function solve(state) {
   assert.ok(state.round.solved);
 }
 
-test('each two-kana word has a WebP illustration and matching MP3 title', () => {
+test('each two-kana word has a WebP illustration and a matching Shizuku recording', () => {
+  const files = readdirSync(new URL('../assets/voice/', import.meta.url)).filter(file => file.endsWith('.mp3'));
+  assert.deepEqual(files.sort(), Object.keys(words).map(id => id + '.mp3').sort());
   for (const id of Object.keys(words)) {
     assert.match(id, /^[ぁ-ん]{2}$/u);
     const art = readFileSync(new URL(`../assets/words/${id}.webp`, import.meta.url));
@@ -24,6 +26,7 @@ test('each two-kana word has a WebP illustration and matching MP3 title', () => 
     const audio = readFileSync(new URL(`../assets/voice/${id}.mp3`, import.meta.url));
     assert.equal(audio.toString('ascii', 0, 3), 'ID3', id);
     assert.ok(audio.length > 1000 && audio.includes(id), id);
+    assert.ok(audio.includes('Shizuku'), `Missing Shizuku voice credit for ${id}`);
   }
 });
 

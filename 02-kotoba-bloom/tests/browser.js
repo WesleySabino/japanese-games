@@ -48,7 +48,10 @@ async function goOffline(page) {
       image.src = `assets/words/${id}.webp`;
       await image.decode();
       const clip = await fetch(`assets/voice/${id}.mp3`);
-      await audio.decodeAudioData(await clip.arrayBuffer());
+      const word = await audio.decodeAudioData(await clip.arrayBuffer());
+      if (word.duration < 0.25 || word.duration > 2 || !word.getChannelData(0).some(x => Math.abs(x) > 0.05)) {
+        throw new Error('Expected one audible two-kana word for ' + id);
+      }
     }
   }, Object.keys(words));
 }
@@ -166,8 +169,10 @@ try {
   await tile(translated, 'め').click();
   const before = await translated.evaluate(key => localStorage.getItem(key), storageKey);
   await translated.click('#settings');
+  assert.match(await translated.locator('#panel details').textContent(), /Shizuku lee/);
   await translated.selectOption('#language', 'pt');
   assert.equal(await translated.innerText('#heading'), 'Configurações e ajuda');
+  assert.match(await translated.locator('#panel details').textContent(), /Shizuku lê/);
   assert.equal(await translated.evaluate(key => localStorage.getItem(key), storageKey), before);
   await translated.click('[data-analytics-settings]');
   assert.equal(await translated.innerText('#ng-analytics-title'), 'Estatísticas opcionais');
@@ -193,6 +198,15 @@ try {
   await journey(desktop);
   await extras(desktop);
   const phone = await open({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } });
+  await goOffline(phone);
+  await phone.locator('#actor').tap();
+  await phone.locator('#source.playing').waitFor();
+  await phone.locator('#listenGoal').tap();
+  await phone.locator('#listenGoal.playing').waitFor();
+  await phone.locator('#wordbook').tap();
+  await phone.locator('#panel [data-word="かさ"]').tap();
+  await phone.locator('#panel [data-word="かさ"].playing').waitFor();
+  await phone.locator('#panel .close').tap();
   await tile(phone, 'め').tap();
   await slots(phone).nth(1).tap();
   await phone.locator('#nextPuzzle').waitFor();
@@ -214,6 +228,7 @@ try {
   await local.locator('#listenGoal').click();
   await local.locator('#listenGoal.playing').waitFor();
   await local.locator('#settings').click();
+  assert.match(await local.locator('#panel details').textContent(), /Shizuku reads/);
   assert.equal(await local.locator('[data-analytics-settings]').count(), 0);
   await local.selectOption('#language', 'pt');
   assert.equal(await local.innerText('#heading'), 'Configurações e ajuda');

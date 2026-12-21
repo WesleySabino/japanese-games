@@ -127,10 +127,10 @@ standalone launch with the network disabled.
 | [src/scene.js](src/scene.js) | Seasonal landscapes, visitors, weather and transformations |
 | [src/audio.js](src/audio.js) | Whole-word audio and synthesized feedback sounds |
 | [ART.md](ART.md) and [WORDS.md](WORDS.md) | Artwork provenance, generation prompts and font credits |
-| [VOICE.md](VOICE.md) | Voice credit, source words, license and audio preparation |
+| [VOICE.md](VOICE.md) | Shizuku’s voice, word readings, audio preparation and historical credits |
 
 Original material is distributed under the [MIT License](../LICENSE).
-The word clips use the Mei voice with Open JTalk and carry a CC BY 3.0
-notice. These synthetic pronunciations have yet to receive a native-speaker
-review. The fonts retain their SIL Open Font License notices. See
+Shizuku reads all 16 words in the same AI-generated voice as in Kana Rain.
+Each word has one local MP3, shared by the puzzle and the wordbook.
+The fonts retain their SIL Open Font License notices. See
 [third-party notices](../THIRD_PARTY_NOTICES.md).

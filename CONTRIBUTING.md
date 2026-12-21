@@ -79,5 +79,5 @@ Original contributions are submitted under the repository's MIT License unless
 an asset has a separately documented license. You must have the right to submit
 the material. Keep existing copyright, license, and provenance notices; document
 the source and compatible license of any third-party asset or dependency.
-The pronunciation recordings and menu music retain their existing CC0-1.0 terms.
+Kana Rain’s archived Kokoro recordings and menu music retain their CC0-1.0 terms.
 See [third-party and asset notices](THIRD_PARTY_NOTICES.md).

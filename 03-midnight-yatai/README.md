@@ -13,8 +13,9 @@ counts as one serving, even though there are three dumplings on it.
   it onto the red tray. **Serve** and **Undo** appear after the first dish.
   Tap a plated dish to take it back. Rotate the phone at any point in an order.
 - Select **Serve** when ready. After a mistake, the food stays on the tray
-  and the order bubble explains what to check. Take your time. Every correct
-  order pays eight coins. Replay the thank-you or choose **Next guest**.
+  and Aoba repeats the dish or quantity to check. Every correct order pays
+  eight coins. Each guest keeps their own voice for orders, replays and
+  thank-yous, even when they return for extra practice.
 - Tap **Shizuku** to hear the food names and the numbers. Choose **Hint** for
   a clue, then **Show answer** to see servings and highlight missing dishes.
   In builds with Aoba, tap her to ask for the same help.
@@ -107,11 +108,11 @@ The order rules and saved state live in [src/stall.js](src/stall.js).
 The [app](src/app.js) connects the controls, Japanese explanations and scene
 to those rules. See [art, music and fonts](ART.md) for the official Shizuku
 and Aoba costumes, new counter props and generation prompts, and
-[voice notes](VOICE.md) for the 30 local Japanese recordings.
+[voice notes](VOICE.md) for the cast and all 106 local Japanese recordings.
 
 The creator’s Aoba portrait set in `assets/aoba/` stays out of Git. A local
 build includes the four portraits if present. A checkout without them uses
-Shizuku as the host, with the same orders and learning controls. Both
-editions use the original *Two Seats Left* score, the series’ OFL fonts and
-Japanese clips synthesized with Open JTalk and HTS Voice “Mei” under CC BY
-3.0. Keep the [asset notices](../THIRD_PARTY_NOTICES.md) with any copies.
+the **Hint** button and keeps Aoba’s spoken corrections. Both editions use
+the original *Two Seats Left* score, the series’ OFL fonts and prerecorded
+Japanese voices generated with OpenAI Realtime 2.1.
+Keep the [asset notices](../THIRD_PARTY_NOTICES.md) with any copies.
