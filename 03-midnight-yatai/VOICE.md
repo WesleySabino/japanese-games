@@ -10,7 +10,7 @@ Each folder under `assets/voice/` holds one character’s recordings.
 Every guest has all 22 complete orders and a thank-you. In later shifts
 any guest can ask for any dish. Shizuku reads the phrasebook and Aoba
 repeats the relevant word after a mistake. Both have the four food names
-and three quantities. Aoba’s voice works with or without her portrait.
+and three quantities. Tap Aoba at the stall for a clue or a full answer.
 
 | Folder | Role | Voice | Pitch change in semitones | Clips |
 | --- | --- | --- | ---: | ---: |

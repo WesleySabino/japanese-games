@@ -1,2 +1,6 @@
-# Private character art is optional for local play.
-/assets/aoba/
+# Only the four finished game sprites belong in the public build.
+/assets/aoba/*
+!/assets/aoba/welcome.webp
+!/assets/aoba/tip.webp
+!/assets/aoba/tea.webp
+!/assets/aoba/happy.webp

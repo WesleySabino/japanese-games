@@ -15,13 +15,13 @@ matching red headbands and sea-green jackets.
 
 Each 1254 × 1254 character sheet uses four 627 px cells at the same scale,
 encoded into separate WebP files with transparency. Read across, then down.
-The local Aoba set is excluded from Git. No presenter package, narration
-samples or video files are required at runtime.
+Only the four finished Aoba game poses are included. The separate presenter
+package and original sheets stay outside the game.
 
 | Folder | Files in sheet order |
 | --- | --- |
 | assets/shizuku | paddle.webp, think.webp, cheer.webp, rice.webp |
-| assets/aoba (local) | welcome.webp, tip.webp, happy.webp, tea.webp |
+| assets/aoba | welcome.webp, tip.webp, happy.webp, tea.webp |
 | assets/art | tray.webp, plate.webp, cup.webp, lucky.webp |
 
 ## Audio and type

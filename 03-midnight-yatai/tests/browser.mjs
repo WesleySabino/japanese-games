@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { accessSync, existsSync } from 'node:fs';
+import { accessSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { balance, current, nights, storageKey } from '../src/stall.js';
 
-const hasAoba = existsSync(new URL('../dist/assets/aoba/welcome.webp', import.meta.url));
 const saved = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)), storageKey);
 const food = (page, id) => page.locator(`#menu [data-id="${id}"]`);
-const hint = page => page.locator(hasAoba ? '#aoba .staffLabel' : '#hint');
+const hint = page => page.locator('#aoba .staffLabel');
 const gloss = (page, id) => food(page,id).locator('.tag span');
 const guided = page => page.locator('#menu .guide').evaluateAll(nodes => nodes.map(el=>el.dataset.id).sort());
 
@@ -28,7 +27,7 @@ async function checkHostNames(page, name) {
 
 async function hoverHosts(page) {
   await checkHostNames(page);
-  for (const name of hasAoba ? ['Shizuku', 'Aoba'] : ['Shizuku']) {
+  for (const name of ['Shizuku', 'Aoba']) {
     await page.hover('#'+name.toLowerCase());
     await checkHostNames(page, name);
     await page.mouse.move(0, 0);
@@ -117,7 +116,8 @@ async function shift(page) {
   assert.ok(await page.isHidden('#serve'));
   assert.ok(await page.isHidden('#undo'));
   assert.ok(await page.isHidden('kbd'));
-  assert.equal(await page.isVisible('#aoba'), hasAoba);
+  assert.ok(await page.isVisible('#aoba'));
+  assert.match(await page.getAttribute('#aoba img', 'src'), /aoba\/welcome\.webp$/);
   assert.ok(await page.isVisible('#shizuku'));
   await hoverHosts(page);
   assert.ok(await hint(page).isVisible());
@@ -156,7 +156,11 @@ async function shift(page) {
   assert.ok(await page.isHidden('#serve'));
   assert.ok(await hint(page).isHidden());
   assert.match(await page.getAttribute('#shizuku img', 'src'), /cheer\.webp$/);
-  if (hasAoba) assert.match(await page.getAttribute('#aoba img', 'src'), /happy\.webp$/);
+  assert.match(await page.getAttribute('#aoba img', 'src'), /aoba\/happy\.webp$/);
+  await page.locator('#aoba img').evaluate(img => img.decode());
+  await page.click('#aoba');
+  assert.equal(await page.textContent('#heading'), 'Stall shop');
+  await page.click('#close');
 
   // The payment survives an offline reload and cannot be claimed twice.
   await goOffline(page);
@@ -289,8 +293,7 @@ async function phone(page) {
   await page.tap('#close');
   await checkHostNames(page);
   await hint(page).tap();
-  if (hasAoba) await checkTapTimeout(page, 'Aoba');
-  else await checkHostNames(page);
+  await checkTapTimeout(page, 'Aoba');
   assert.match(await page.innerText('#translation'), /Bolinho de arroz × 2/);
   await food(page,'rice').tap();
   await page.tap('#serve');
@@ -393,9 +396,12 @@ async function originalSave(page) {
   assert.ok(await gloss(page,'tea').isHidden());
   await page.click('#undo');
   await hint(page).click();
+  assert.match(await page.getAttribute('#aoba img', 'src'), /aoba\/tip\.webp$/);
   assert.equal(await page.textContent('#request em'), 'と');
   assert.deepEqual(await guided(page), []);
   await hint(page).click();
+  assert.match(await page.getAttribute('#aoba img', 'src'), /aoba\/tea\.webp$/);
+  await page.locator('#aoba img').evaluate(img => img.decode());
   assert.deepEqual(await guided(page), ['rice','tea'], 'either dish can go first');
   await food(page,'rice').click();
   assert.deepEqual(await guided(page), ['tea']);
@@ -411,7 +417,8 @@ async function standalone(page) {
   await page.context().setOffline(true);
   await page.goto(url.href);
   await page.locator('#menu button').first().waitFor();
-  assert.equal(await page.isVisible('#aoba'), hasAoba);
+  assert.ok(await page.isVisible('#aoba'));
+  await page.locator('#aoba img').evaluate(img => img.decode());
   await food(page,'rice').dragTo(page.locator('#shizuku'));
   assert.deepEqual((await saved(page)).tray, [], 'drops outside the tray are cancelled');
   await food(page,'tea').dragTo(page.locator('#tray'));

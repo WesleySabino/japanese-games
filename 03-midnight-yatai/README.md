@@ -2,7 +2,7 @@
 
 [Play Midnight Yatai](https://midnight-yatai.nihongogrove.top/) · [Nihongo Grove](https://nihongogrove.top/)
 
-Serve supper beside the canal with Shizuku (しずく), the little rain spirit.
+Serve supper beside the canal with Aoba and Shizuku (しずく), the little rain spirit.
 Guests order in Japanese. On your first shift a tanuki asks for tea, a fox
 orders two rice balls, and a rabbit asks for just one. One skewer of dango
 counts as one serving, even though there are three dumplings on it.
@@ -16,9 +16,9 @@ counts as one serving, even though there are three dumplings on it.
   and Aoba repeats the dish or quantity to check. Every correct order pays
   eight coins. Each guest keeps their own voice for orders, replays and
   thank-yous, even when they return for extra practice.
-- Tap **Shizuku** to hear the food names and the numbers. Choose **Hint** for
-  a clue, then **Show answer** to see servings and highlight missing dishes.
-  In builds with Aoba, tap her to ask for the same help.
+- Tap **Shizuku** to hear the food names and the numbers. Tap **Aoba** for
+  a clue, then tap her again to see servings and highlight missing dishes.
+  Once the guest has paid, tap Aoba to open the shop.
 - The top-right menu shows your balance and opens the shop, phrasebook,
   night progress and settings. Decorate with a moon cup, lantern, teapot or
   lucky cat. Display and hide purchased items for free. Settings can move
@@ -71,8 +71,7 @@ pnpm start
 
 Open [the development game](http://127.0.0.1:4176/). The scripts accept
 a different `PORT`. The game uses native HTML buttons and CSS sprites with
-no runtime packages. Use the supplied server so the local character flags
-and module URLs resolve correctly.
+no runtime packages. Use the supplied server so module URLs resolve correctly.
 
 ## Build and test
 
@@ -110,9 +109,8 @@ to those rules. See [art, music and fonts](ART.md) for the official Shizuku
 and Aoba costumes, new counter props and generation prompts, and
 [voice notes](VOICE.md) for the cast and all 106 local Japanese recordings.
 
-The creator’s Aoba portrait set in `assets/aoba/` stays out of Git. A local
-build includes the four portraits if present. A checkout without them uses
-the **Hint** button and keeps Aoba’s spoken corrections. Both editions use
+The web and standalone games include four poses each for Aoba and Shizuku.
+The separate presenter materials stay local. Both editions use
 the original *Two Seats Left* score, the series’ OFL fonts and prerecorded
 Japanese voices generated with OpenAI Realtime 2.1.
 Keep the [asset notices](../THIRD_PARTY_NOTICES.md) with any copies.

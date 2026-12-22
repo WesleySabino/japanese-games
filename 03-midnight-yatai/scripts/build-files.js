@@ -1,9 +1,9 @@
-import { existsSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const root = fileURLToPath(new URL('../', import.meta.url));
 export const optional = ['manifest.webmanifest', 'VOICE.md', 'ART.md'];
+export const aobaSprites = ['welcome', 'tip', 'tea', 'happy'].map(pose => 'assets/aoba/' + pose + '.webp');
 export const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -25,14 +25,7 @@ export const types = {
 
 export function isPublic(file) {
   if (file.includes('\\') || file.split('/').some(part => !part || part.startsWith('.'))) return false;
+  if (file.startsWith('assets/aoba/')) return aobaSprites.includes(file);
   if (['index.html', 'styles.css', 'sw.js', 'LICENSE.txt', ...optional].includes(file)) return true;
   return (file.startsWith('src/') || file.startsWith('assets/')) && Object.hasOwn(types, extname(file));
-}
-
-// Set availability before the game starts so a checkout without the private
-// sprites never requests them. Only built releases have an offline worker.
-export function gamePage(bytes, offline) {
-  const aoba = existsSync(join(root, 'assets/aoba/welcome.webp'));
-  const flags = (aoba ? ' data-aoba' : '') + (offline ? ' data-offline' : '');
-  return Buffer.from(bytes.toString().replace(/<html\b/i, '<html' + flags));
 }

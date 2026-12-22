@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
-import { gamePage, isPublic, optional, root } from './build-files.js';
+import { aobaSprites, isPublic, optional, root } from './build-files.js';
 
 function publicFiles(folder) {
   const files = [];
@@ -19,13 +19,16 @@ const files = [
   ...optional.filter(file => existsSync(join(root, file))),
   ...publicFiles('src'), ...publicFiles('assets')
 ];
+for (const sprite of aobaSprites) {
+  if (!files.includes(sprite)) throw new Error('Missing required character sprite: ' + sprite);
+}
 const worker = readFileSync(join(root, 'scripts/offline.js'), 'utf8');
 const output = join(root, 'dist');
 const integrity = {};
 rmSync(output, { recursive: true, force: true });
 for (const file of files.sort()) {
   let bytes = readFileSync(join(root, file === 'LICENSE.txt' ? '../LICENSE' : file));
-  if (file === 'index.html') bytes = gamePage(bytes, true);
+  if (file === 'index.html') bytes = Buffer.from(bytes.toString().replace(/<html\b/i, '<html data-offline'));
   const destination = join(output, file);
   mkdirSync(dirname(destination), { recursive: true });
   writeFileSync(destination, bytes);

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { isPublic } from '../scripts/build-files.js';
 import {
   add, balance, buyOrToggle, capacity, check, counts, current, defer, dishes, displayed,
   guests, initial, menu, next, nights, numbers, remove, request, restore, serve, served, storageKey
@@ -59,6 +60,17 @@ test('the menu rotates, unlocks udon on night three, and supports every shift', 
     }
     assert.equal(balance(state), (i + 1) * 32);
   }
+});
+
+test('only the four in-game Aoba poses ship with the stall', () => {
+  for (const pose of ['welcome', 'tip', 'tea', 'happy']) {
+    const file = 'assets/aoba/' + pose + '.webp';
+    assert.ok(isPublic(file), file);
+    assert.equal(readFileSync(new URL('../' + file, import.meta.url)).toString('ascii', 8, 12), 'WEBP', file);
+  }
+  assert.equal(isPublic('assets/aoba/reference.png'), false);
+  assert.equal(isPublic('assets/aoba/study.webp'), false);
+  assert.equal(isPublic('assets/aoba/source/welcome.webp'), false);
 });
 
 test('every guest can voice any order and each host has the full vocabulary', () => {

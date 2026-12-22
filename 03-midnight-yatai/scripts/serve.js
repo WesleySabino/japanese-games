@@ -1,7 +1,7 @@
 import { readFile, realpath } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, sep } from 'node:path';
-import { gamePage, isPublic, root, types } from './build-files.js';
+import { isPublic, root, types } from './build-files.js';
 
 const preview = process.argv.includes('--dist');
 const base = await realpath(preview ? join(root, 'dist') : root);
@@ -20,8 +20,7 @@ const server = createServer(async (req, res) => {
   try {
     const target = await realpath(join(base, file));
     if (!target.startsWith(base + sep)) return res.writeHead(403).end();
-    let bytes = await readFile(target);
-    if (file === 'index.html' && !preview) bytes = gamePage(bytes, false);
+    const bytes = await readFile(target);
     res.writeHead(200, {
       'Content-Type': types[extname(file)],
       'Content-Length': bytes.length,
