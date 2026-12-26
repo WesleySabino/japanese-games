@@ -6,7 +6,7 @@ available under the [MIT License](../LICENSE); audio and music keep their
 [separate notices](../THIRD_PARTY_NOTICES.md).
 [Contributions are welcome](../CONTRIBUTING.md).
 
-**Release 1.15.2 · 21 December 2026.** See [release history](CHANGELOG.md).
+**Release 1.15.3 · 25 December 2026.** See [release history](CHANGELOG.md).
 
 ## Your first game
 

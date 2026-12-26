@@ -7,7 +7,7 @@ const vm=require('node:vm');
 
 const root=path.resolve(__dirname,'..'),rootReal=fs.realpathSync(root),output=path.resolve(root,'dist');
 const ROOT_FILES=['index.html','about.html','robots.txt','sitemap.xml','art.html','privacy.html','manifest.webmanifest','sw.js','LICENSE.txt'];
-const SOURCE_FILES=['src/style.css','assets/nihongo-language.js','src/translations.js','assets/privacy.js','assets/pages.js','src/data.js','src/learner.js','src/audio.js','src/sfx.js','src/music.js','src/difficulty.js','src/novelty.js','src/echo-rounds.js','src/menu.js','src/echo.js','src/game.js','assets/nihongo-analytics.js','assets/nihongo-analytics.css'];
+const SOURCE_FILES=['src/style.css','src/dropdowns.css','assets/nihongo-language.js','src/translations.js','assets/privacy.js','assets/pages.js','src/data.js','src/learner.js','src/audio.js','src/sfx.js','src/music.js','src/difficulty.js','src/novelty.js','src/echo-rounds.js','src/menu.js','src/echo.js','src/game.js','assets/nihongo-analytics.js','assets/nihongo-analytics.css'];
 const CORE_FILES=SOURCE_FILES.filter(file=>file==='assets/nihongo-language.js'||file.startsWith('src/')&&file.endsWith('.js'));
 const RUNTIME_FILE='assets/game-runtime.js';
 // Old cached entry documents still request this stable URL. Freeze its contract;
@@ -80,14 +80,15 @@ function validateHtml(file,allowed,contents=read(file)){
   }
   validateCss(html,file,allowed);
 }
-function inlineGameStyles(html,gameCss,analyticsCss){
-  // A single compressed document avoids two render-blocking network round trips.
+function inlineGameStyles(html,gameCss,analyticsCss,dropdownCss){
+  // A single compressed document avoids render-blocking network round trips.
   // Rebase CSS image URLs because inline styles are resolved relative to index.html.
   const css=gameCss.replace(/url\(\s*(['"]?)([^)'"\s]+)\1\s*\)/gi,(match,quote,value)=>{
     const file=localReference(value,'src/style.css');
     return file?'url('+JSON.stringify(file)+')':match;
   });
   return html.replace(/<link\b[^>]*\bhref="src\/style\.css"[^>]*>/i,()=>'<style data-game-styles>\n'+css+'\n</style>')
+    .replace(/<link\b[^>]*\bhref="src\/dropdowns\.css"[^>]*>/i,()=>'<style data-dropdown-styles>\n'+dropdownCss+'\n</style>')
     .replace(/<link\b[^>]*\bhref="\/assets\/nihongo-analytics\.css"[^>]*>/i,()=>'<style data-analytics-styles>\n'+analyticsCss+'\n</style>');
 }
 function gameRuntime(){return CORE_FILES.map(file=>'/* '+file+' */\n'+read(file)+'\n;').join('\n');}
@@ -125,7 +126,7 @@ function inlineGameRuntime(html,runtime){
 function productionHtml(file){
   const html=read(file);
   if(file!=='index.html')return html;
-  return inlineGameRuntime(inlineGameStyles(html,read('src/style.css'),read('assets/nihongo-analytics.css')),gameRuntime());
+  return inlineGameRuntime(inlineGameStyles(html,read('src/style.css'),read('assets/nihongo-analytics.css'),read('src/dropdowns.css')),gameRuntime());
 }
 function productionPlan(){
   const audioManifest=JSON.parse(read('kana-audio-bundle/runtime-manifest.json'));

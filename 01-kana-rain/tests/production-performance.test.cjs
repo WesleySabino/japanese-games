@@ -11,6 +11,7 @@ test('production home removes render-blocking CSS requests and rebases images fo
   const html=productionHtml('index.html');
   assert.ok(html.includes('<style data-game-styles>'));
   assert.ok(html.includes('<style data-analytics-styles>'));
+  assert.ok(html.includes('<style data-dropdown-styles>'));
   assert.doesNotMatch(html,/<link\b[^>]*rel="stylesheet"/);
   assert.ok(html.includes('url("assets/garden.webp")'));
   assert.doesNotMatch(html,/<script\b[^>]*src="assets\/game-runtime\.js"/);
@@ -69,7 +70,7 @@ test('compatibility dispatcher selects exactly one runtime from the actual legac
 });
 
 test('ordinary source modules and secondary pages retain their current working-tree content',()=>{
-  const plan=productionPlan();assert.equal(plan.entries.length,274,'includes the shared language client, game, public page and privacy translations');
+  const plan=productionPlan();assert.equal(plan.entries.length,275,'includes the dropdown theme and language assets');
   assert.ok(plan.entries.some(entry=>entry.file==='LICENSE.txt'),'static distributions include the MIT license');
   assert.equal(fs.readFileSync(path.join(root,'LICENSE.txt'),'utf8').replace(/\r\n/g,'\n'),fs.readFileSync(path.join(root,'..','LICENSE'),'utf8').replace(/\r\n/g,'\n'),'distributed MIT terms match the repository license');
   for(const entry of plan.entries.filter(e=>e.file.startsWith('src/'))){assert.equal(entry.generated,undefined);assert.deepEqual(fs.readFileSync(entry.absolute),fs.readFileSync(path.join(root,entry.file)));}

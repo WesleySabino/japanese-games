@@ -1,5 +1,10 @@
 # Kana Rain releases
 
+## 1.15.3 — 2026-12-25
+
+- The alphabet, Echo Rain kana set and language menus now share a teal and gold design with a checkmark beside the selected option in supported browsers.
+- Pressing Enter in the alphabet dropdown confirms the choice and keeps the main menu open.
+
 ## 1.15.2 — 2026-12-21
 
 - Rerecorded Aoba’s びゃ and Shizuku’s びゃ, びゅ and びょ to make the initial B easier to distinguish from りゃ, りゅ and りょ in both kana scripts.

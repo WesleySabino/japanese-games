@@ -64,6 +64,12 @@ async function menu(page,echoOnly){
 async function enterEcho(page){
   await page.keyboard.press('Enter');
   await page.waitForSelector('#echoRain[open] #echoSetup');
+  await page.click('#echoSet');
+  await page.keyboard.press('End');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.inputValue('#echoSet'),'all');
+  assert.ok(await page.isVisible('#echoSetup'),'selecting a kana set leaves Echo setup open');
+  await page.selectOption('#echoSet','first');
   assert.equal(await page.locator('.reading-only:visible').count(),0,'mobile menu and Echo omit reading copy');
   await page.click('#echoExit');
   await page.evaluate(()=>KanaRain.start());
@@ -102,6 +108,12 @@ async function tour(page,touch){
 async function desktop(browser){
   const page=await open(browser,false);
   await menu(page,false);
+  await page.click('#mode');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.inputValue('#mode'),'journey','keyboard selection skips locked Katakana');
+  assert.equal(await page.evaluate(()=>KanaRain.lifecycle.session),'idle','confirming a choice keeps the menu open');
+  await page.selectOption('#mode','hira');
   await page.setViewportSize({width:750,height:800});
   await menu(page,true);
   await enterEcho(page);
@@ -115,6 +127,9 @@ async function desktop(browser){
   await page.click('#closeGarden');
   assert.equal(await page.isDisabled('#chooseTutor'),true);
   await page.click('#settingsBtn');
+  await page.click('#language');
+  await page.keyboard.press('Escape');
+  assert.ok(await page.isVisible('#settingsDialog'),'Escape dismisses only the language menu');
   assert.equal(await page.isVisible('#settingsTutor'),false);
   await page.click('#tourOpen');
   await page.waitForSelector('#tourDialog[open] #tourReading');

@@ -826,7 +826,7 @@
     if(G?.countingDown&&e.key==='Tab'){e.preventDefault();$('skipCountdown').focus({preventScroll:true});return;}
     if(document.querySelector('dialog[open]'))return;
     if(e.key==='Escape'&&running()){e.preventDefault();pause();}
-    else if(e.key==='Enter'&&!running()&&!['SELECT','BUTTON','INPUT','A'].includes(e.target.tagName)){
+    else if(e.key==='Enter'&&!running()&&!['SELECT','OPTION','BUTTON','INPUT','A'].includes(e.target.tagName)){
       e.preventDefault();
       if(window.KanaMenu?.echoOnly)$('echoBtn').click();
       else start();
