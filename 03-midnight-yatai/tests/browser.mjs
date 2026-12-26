@@ -255,7 +255,13 @@ async function phone(page) {
   const before = await saved(page);
   await page.tap('#stall');
   await page.tap('[data-page="settings"]');
-  await page.selectOption('[data-language]', 'pt');
+  await page.tap('[data-language]');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Escape');
+  assert.ok(await page.isVisible('#preferences'), 'Escape dismisses just the language picker');
+  assert.equal(await page.inputValue('[data-language]'), 'auto');
+  await page.tap('[data-language]');
+  await page.tap('[data-language] option[value="pt"]');
   assert.equal(await page.textContent('#heading'), 'Configurações e ajuda');
   await page.tap('#close');
   assert.deepEqual(await saved(page), before);

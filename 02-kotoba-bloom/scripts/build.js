@@ -43,7 +43,7 @@ for (const file of files.sort()) {
   mkdirSync(dirname(destination), { recursive: true });
   writeFileSync(destination, bytes);
   // Still serve individual modules for browsers holding an older index.
-  if (file.startsWith('src/')) continue;
+  if (file.startsWith('src/') && file.endsWith('.js')) continue;
   integrity[file] = 'sha256-' + createHash('sha256').update(bytes).digest('base64');
 }
 

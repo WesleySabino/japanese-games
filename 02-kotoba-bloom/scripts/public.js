@@ -23,7 +23,7 @@ export const types = {
 // The preview server and static build expose the same set of game files.
 export function isPublic(file) {
   if (file.split('/').some(part => !part || part.startsWith('.')) || file.includes('\\')) return false;
-  if (['index.html', 'privacy.html', 'style.css', 'sw.js', 'LICENSE.txt', ...notices].includes(file)) return true;
+  if (['index.html', 'privacy.html', 'style.css', 'src/dropdowns.css', 'sw.js', 'LICENSE.txt', ...notices].includes(file)) return true;
   if (file.startsWith('src/')) return file.endsWith('.js');
   return file.startsWith('assets/') && Object.hasOwn(types, extname(file));
 }

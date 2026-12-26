@@ -20,6 +20,7 @@ export function portable(files) {
     .replace('src="assets/shallows.webp"', '')
     .replaceAll('assets/bloom.svg', data('assets/bloom.svg'))
     .replace('<link rel="stylesheet" href="style.css">', () => '<style>'+ css +'</style>')
+    .replace('<link rel="stylesheet" href="src/dropdowns.css">', () => '<style>'+ read('src/dropdowns.css') +'</style>')
     .replace('<script data-game-runtime>', tag =>
       '<script id="embedded" type="application/json">'+JSON.stringify(embedded)+'</script>\n' + tag);
   mkdirSync(join(root,'.release'), {recursive:true});

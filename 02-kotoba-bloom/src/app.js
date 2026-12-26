@@ -456,7 +456,8 @@ window.addEventListener('nihongo-language-change', () => {
   clearFeedback();
   renderLabels();
   if (!panel.open) return;
-  const focus = document.activeElement;
+  // A customizable select can still have focus on the option during change.
+  const focus = document.activeElement.closest('select') || document.activeElement;
   const restore = focus.id ? '#' + focus.id : focus.dataset.word ? '[data-word="' + focus.dataset.word + '"]' : null;
   const scroll = panel.querySelector('.pages').scrollTop;
   const credits = panel.querySelector('details')?.open;

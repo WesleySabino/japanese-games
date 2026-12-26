@@ -253,13 +253,10 @@ test('Bloom practice events have fixed categories and exclude progress and answe
   assert.equal(bloom.api.track('practice_start', { practice_mode: 'story' }), false);
 });
 
-test('the games share privacy, language and analytics files except for the Kana Rain dropdown theme', async () => {
+test('the two independently published games carry the same privacy, language and analytics files', async () => {
   for (const file of ['privacy.html', 'assets/privacy.js', 'assets/nihongo-analytics.css', 'assets/nihongo-analytics.js', 'assets/nihongo-language.js']) {
     const rain = await readFile(new URL('../' + file, import.meta.url), 'utf8');
     const bloom = await readFile(new URL('../../02-kotoba-bloom/' + file, import.meta.url), 'utf8');
-    const expected = file === 'privacy.html'
-      ? bloom.replace(/<link rel="stylesheet" href="assets\/nihongo-analytics\.css">(\r?\n)/, '$&  <link rel="stylesheet" href="src/dropdowns.css">$1')
-      : bloom;
-    assert.equal(rain, expected, file);
+    assert.equal(rain, bloom, file);
   }
 });

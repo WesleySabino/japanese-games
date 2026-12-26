@@ -354,8 +354,7 @@ summary {cursor:pointer;color:var(--tea);padding:.75em 0;font-weight:850}
   #bloom2,#bloom3 {display:none}
 }
 
-.toggles #language { font:inherit;font-size:14px;color:var(--tea);background:#fffcf1;border:1px solid #ba996b;border-radius:10px;padding:8px;max-width:70%;min-height:42px }
-.toggles label:has(select) { gap:10px;flex-wrap:wrap }
+.toggles label:has(select) { gap:6px;flex-wrap:wrap }
 #panel .pages h2 { padding-inline:30px;text-wrap:balance }
 #panel .pages button[data-analytics-settings] { margin:12px 0; min-height:36px }
 :root:not(:lang(en)) .word span { overflow-wrap:anywhere }

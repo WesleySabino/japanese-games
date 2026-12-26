@@ -215,9 +215,36 @@ dialog .row{height:auto;margin-top:1.2em}
 dialog button:disabled{opacity:.64;filter:saturate(.58)}
 dialog .round{flex:none}
 .rows label{min-height:44px}
-.rows input,select{cursor:pointer;font-size:.94em}
-select{font-size:16px;max-width:65%;min-height:44px;border-radius:12px;background:#fff8e6;border:1px solid #bf8f61;padding:0 10px}
-.rows input{width:23px;height:23px;accent-color:var(--leaf)}
+.rows input{cursor:pointer;width:23px;height:23px;accent-color:var(--leaf)}
+select{
+  font-size:16px;width:min(65%,12.5rem);min-width:0;min-height:44px;padding:5px 12px;
+  color:var(--paper);background:var(--navy);border:1px solid #edbf7e;border-radius:12px;
+  text-align:center;text-align-last:center;-webkit-tap-highlight-color:transparent
+}
+select:hover{background:#39324e}
+select option{color:var(--paper);background:var(--navy)}
+/* Leave the popup to the device when customizable selects aren't available. */
+@supports (appearance:base-select){
+  select,select::picker(select){appearance:base-select}
+  select{position:relative;align-items:center;justify-content:center;padding-inline:24px;white-space:normal;text-wrap:balance}
+  select::picker-icon{
+    content:"";position:absolute;right:14px;width:7px;height:7px;
+    border:solid var(--gold);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)
+  }
+  select:open{background:#39324e;box-shadow:inset 0 0 0 1px var(--gold)}
+  select::picker(select){
+    width:anchor-size(width);margin-block:5px;padding:5px;border:1px solid #edbf7e;border-radius:14px;
+    background:linear-gradient(#39324e,#211e37);box-shadow:0 8px 22px #1b0b2266
+  }
+  select option{
+    position:relative;justify-content:center;min-height:clamp(32px,10.7dvh,44px);padding:6px 24px;
+    background:transparent;border-radius:9px;white-space:normal;text-wrap:balance;cursor:pointer
+  }
+  select option:checked{color:var(--gold);background:var(--plum);box-shadow:inset 0 0 0 1px #ffcf7780}
+  select option::checkmark{position:absolute;left:10px;color:var(--gold)}
+  select option:hover,select option:focus-visible{background:#574260;color:var(--paper)}
+  select option:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;box-shadow:none}
+}
 .plain,a,summary{color:var(--leaf);cursor:pointer;font-weight:950}
 .plain{border:2px solid;padding:.6em .85em;border-radius:14px;margin-top:1.1em}
 details{margin-top:1em;font-size:.89em}
